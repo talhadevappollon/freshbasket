@@ -8,7 +8,7 @@ import QuantityStepper from '@/components/QuantityStepper';
 import AddedToast from '@/components/AddedToast';
 import ClubCardIcon from '@/components/ClubCardIcon';
 import FreeShippingBar from '@/components/FreeShippingBar';
-import { X, ShoppingCart, ArrowRight, Crown } from 'lucide-react';
+import { X, ShoppingCart, ArrowRight, Crown, ShieldCheck } from 'lucide-react';
 import { maxOrderQuantity } from '@/lib/availability';
 
 export default function CartDrawer() {
@@ -50,7 +50,7 @@ export default function CartDrawer() {
               type="button"
               onClick={close}
               aria-label="Close cart"
-              className="w-11 h-11 rounded-full border border-gold/60 bg-white text-forest hover:border-gold flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 rounded-full bg-forest text-gold hover:brightness-125 flex items-center justify-center cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -71,7 +71,7 @@ export default function CartDrawer() {
                 <FreeShippingBar />
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 py-3">
+              <div className="flex-1 overflow-y-auto px-5 py-3 flex flex-col">
                 <ul className="divide-y divide-gold/30">
                   {items.map(item => (
                     <li key={`${item.product.id}-${item.variant?.id ?? 0}`} className="py-3.5 flex gap-3">
@@ -94,7 +94,7 @@ export default function CartDrawer() {
                             type="button"
                             onClick={() => removeFromCart(item.product.id, item.variant?.id)}
                             aria-label={`Remove ${item.product.name}`}
-                            className="w-8 h-8 -mt-1 -mr-1 rounded-full text-slate-500 hover:text-brand-700 hover:bg-white flex items-center justify-center cursor-pointer"
+                            className="w-8 h-8 -mt-1 -mr-1 rounded-full text-[#a8892c] hover:text-brand-700 hover:bg-white flex items-center justify-center cursor-pointer"
                           >
                             <X className="w-4 h-4" />
                           </button>
@@ -115,7 +115,8 @@ export default function CartDrawer() {
                   ))}
                 </ul>
 
-                <div className="mt-3 rounded-2xl bg-forest border border-gold p-4 flex items-start gap-3">
+                {/* rests on the subtotal when the list is short, scrolls with it when the list is long */}
+                <div className="mt-auto shrink-0 rounded-2xl bg-forest border border-gold p-4 flex items-start gap-3">
                   <span className="relative w-11 h-11 shrink-0 rounded-full bg-ivory text-forest flex items-center justify-center">
                     <Crown className="absolute -top-2.5 w-4 h-4 text-gold fill-gold" aria-hidden="true" />
                     <ClubCardIcon className="w-7 h-7" detail="#d4af37" />
@@ -140,6 +141,7 @@ export default function CartDrawer() {
                   <span>Subtotal</span>
                   <span className="tabular-nums">PKR {subtotal.toLocaleString()}</span>
                 </div>
+                <p className="mt-0.5 text-xs text-slate-500">Shipping &amp; taxes calculated at checkout</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -157,7 +159,10 @@ export default function CartDrawer() {
                 >
                   View Cart
                 </Link>
-                <p className="mt-2.5 text-center text-xs text-slate-500">Secure checkout · Fresh delivery across Karachi</p>
+                <p className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-slate-500">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#a8892c]" aria-hidden="true" />
+                  Secure checkout · Fresh delivery across Karachi
+                </p>
               </div>
             </>
           )}

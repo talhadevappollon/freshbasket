@@ -47,7 +47,7 @@ export default function CartPage() {
               </span>
             </div>
 
-            <ul className="divide-y divide-gold/30">
+            <ul className="mt-3 rounded-2xl border border-gold/40 bg-white px-3 sm:px-4 divide-y divide-gold/30">
               {items.map(item => {
                 const price = item.variant?.price ?? item.product.price;
                 return (
@@ -129,7 +129,7 @@ export default function CartPage() {
                 <dd className="tabular-nums">PKR {total.toLocaleString()}</dd>
               </div>
             </dl>
-            <FreeShippingBar />
+            <FreeShippingBar boxed />
             <Link href="/postal-codes" className="inline-block text-sm text-forest underline underline-offset-4">
               View Shipping Charges
             </Link>
