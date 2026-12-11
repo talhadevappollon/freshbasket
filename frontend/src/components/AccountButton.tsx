@@ -16,7 +16,7 @@ export default function AccountButton() {
       aria-label={label}
       title={label}
       aria-haspopup="dialog"
-      className="flex items-center justify-center w-9 h-9 md:w-10 md:h-10 shrink-0 rounded-full border border-gold bg-ivory text-forest hover:bg-white active:scale-95 transition-all duration-200 cursor-pointer"
+      className="flex items-center justify-center w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 md:w-10 md:h-10 shrink-0 rounded-full border border-gold bg-ivory text-forest hover:bg-white active:scale-95 transition-all duration-200 cursor-pointer"
     >
       {account ? (
         <span className="w-6 h-6 rounded-full bg-forest text-gold text-[11px] font-black flex items-center justify-center" aria-hidden="true">

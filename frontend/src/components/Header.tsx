@@ -15,7 +15,7 @@ import { HELPLINE, HELPLINE_TEL } from '@/data/contact';
 import MobileTabBar from '@/components/MobileTabBar';
 import WhatsAppFab from '@/components/WhatsAppFab';
 import { useAuth } from '@/context/AuthContext';
-import { CATEGORY_ICONS } from '@/data/categoryIcons';
+import { CATEGORY_ICONS, GOLD_ICONS } from '@/data/categoryIcons';
 import { FEATURED_AISLES, resolveCategory } from '@/data/aisles';
 import {
   ShoppingCart,
@@ -129,7 +129,8 @@ function SearchBox({ inputRef }: SearchBoxProps) {
     setLoading(true);
     const id = ++requestId.current;
     const timer = setTimeout(async () => {
-      const res = await fetchProducts({ search: q, per_page: 6 });
+      // shortcut: first 30 matches only (unavailable ones sort last); add a results page if searches outgrow it
+      const res = await fetchProducts({ search: q, per_page: 30 });
       if (id !== requestId.current) return;
       setResults(res.data);
       setActive(-1);
@@ -416,7 +417,7 @@ export default function Header({ categories }: HeaderProps) {
     if (!el || typeof ResizeObserver === 'undefined') return;
     const apply = () => {
       const bar = el.querySelector<HTMLElement>('nav[aria-label="Shop by category"]');
-      const hanging = bar && window.matchMedia('(max-width: 767px)').matches ? bar.offsetHeight : 0;
+      const hanging = bar && getComputedStyle(bar).position === 'absolute' ? bar.offsetHeight : 0;
       document.documentElement.style.setProperty('--header-offset', `${el.offsetHeight + hanging + 8}px`);
     };
     apply();
@@ -498,7 +499,7 @@ export default function Header({ categories }: HeaderProps) {
         {/* Main bar */}
         <div className="max-w-[1200px] mx-auto px-3 md:px-4">
           <div
-            className={`flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2 md:gap-4 pl-3.5 pr-2 py-1.5 md:px-5 md:py-2.5 rounded-2xl border transition-all duration-500 ${
+            className={`flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-4 pl-3.5 pr-2 py-1.5 md:px-5 md:py-2.5 rounded-2xl border transition-all duration-500 ${
               scrolled
                 ? 'bg-[rgba(15,46,30,0.10)] backdrop-blur-[10px] border-white/50 shadow-[0_12px_28px_-16px_rgba(8,40,24,0.3)]'
                 : 'bg-forest border-transparent'
@@ -534,7 +535,7 @@ export default function Header({ categories }: HeaderProps) {
                   width={150}
                   height={32}
                   decoding="async"
-                  className="w-auto h-6 sm:h-7 md:h-[28px] transition-[transform,opacity] duration-500 ease-out-expo group-hover:scale-[1.03]"
+                  className="w-auto h-[22px] min-[400px]:h-6 sm:h-7 md:h-[28px] transition-[transform,opacity] duration-500 ease-out-expo group-hover:scale-[1.03]"
                 />
                 <span
                   aria-hidden="true"
@@ -575,19 +576,19 @@ export default function Header({ categories }: HeaderProps) {
               </button>
             </div>
 
-            <div className="order-3 md:order-4 flex items-center gap-2">
+            <div className="order-3 md:order-4 flex items-center gap-1 md:gap-2">
               {/* Gold "Fresh House Club" pill, identical at the top of the page and while scrolled */}
               <button
                 type="button"
                 onClick={() => router.push('/membership-plans')}
                 aria-label="Fresh House Club: view membership plans"
-                className="hidden md:flex items-center gap-2 h-10 px-1 rounded-full bg-gold text-forest hover:brightness-105 transition cursor-pointer"
+                className="hidden min-[360px]:flex items-center gap-1 md:gap-2 h-8 md:h-10 px-[3px] md:px-1 rounded-full bg-gold text-forest hover:brightness-105 transition cursor-pointer"
               >
-                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f3dc8b] to-[#b8922e] border border-ivory flex items-center justify-center">
-                  <ClubCardIcon />
+                <span className="hidden min-[375px]:flex w-[26px] h-[26px] md:w-8 md:h-8 rounded-full bg-gradient-to-br from-[#f3dc8b] to-[#b8922e] border border-ivory items-center justify-center">
+                  <ClubCardIcon className="w-4 h-4 md:w-5 md:h-5" />
                 </span>
-                <span className="text-[13px] font-bold whitespace-nowrap">Fresh House Club</span>
-                <span className="relative h-8 px-3 rounded-full bg-forest text-gold text-xs font-bold flex items-center whitespace-nowrap">
+                <span className="hidden md:inline text-[13px] font-bold whitespace-nowrap">Fresh House Club</span>
+                <span className="relative h-[26px] md:h-8 px-2 md:px-3 rounded-full bg-forest text-gold text-[11px] md:text-xs font-bold flex items-center whitespace-nowrap">
                   {/* Client review option (handover 16.5): delete this crown if it looks cluttered */}
                   <Crown className="absolute -top-[11px] left-1/2 -translate-x-1/2 w-4 h-4 text-gold drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" strokeWidth={2} aria-hidden="true" />
                   Join Now
@@ -598,7 +599,7 @@ export default function Header({ categories }: HeaderProps) {
                 onClick={mobileSearchOpen ? () => setMobileSearchOpen(false) : openMobileSearch}
                 aria-label={mobileSearchOpen ? 'Close search' : 'Search products'}
                 aria-expanded={mobileSearchOpen}
-                className="md:hidden flex items-center justify-center w-9 h-9 shrink-0 rounded-full border border-gold bg-ivory text-forest active:scale-95 transition-all duration-200 cursor-pointer"
+                className="md:hidden flex items-center justify-center w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 shrink-0 rounded-full border border-gold bg-ivory text-forest active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 <Search className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -607,13 +608,13 @@ export default function Header({ categories }: HeaderProps) {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label={`Open basket, ${totalItems} item${totalItems === 1 ? '' : 's'}, PKR ${subtotal.toLocaleString()}`}
-                className="relative flex items-center justify-center w-9 h-9 md:w-10 md:h-10 shrink-0 rounded-full border border-gold bg-ivory text-forest hover:bg-white active:scale-95 transition cursor-pointer"
+                className="relative flex items-center justify-center w-8 h-8 min-[390px]:w-9 min-[390px]:h-9 md:w-10 md:h-10 shrink-0 rounded-full border border-gold bg-ivory text-forest hover:bg-white active:scale-95 transition cursor-pointer"
               >
                 <ShoppingCart className="w-[18px] h-[18px]" aria-hidden="true" />
                 {/* always shown, 0 included */}
                 <span
                   key={bumpKey}
-                  className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold text-forest border border-forest text-[11px] font-black leading-none flex items-center justify-center animate-bump"
+                  className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1 rounded-full bg-gold text-forest border-[1.5px] border-forest ring-1 ring-gold text-xs font-black leading-none flex items-center justify-center animate-bump"
                 >
                   {totalItems}
                 </span>
@@ -625,15 +626,20 @@ export default function Header({ categories }: HeaderProps) {
         {/* Category icon row, like the reference store: the all-categories menu, then each top-level category with its icon */}
         <nav
           aria-label="Shop by category"
-          className={`max-md:absolute max-md:inset-x-0 max-md:top-full max-md:transition-[opacity,transform,visibility] max-md:duration-300 ${
-            scrolled ? 'max-md:opacity-100 max-md:translate-y-0' : 'max-md:opacity-0 max-md:-translate-y-2 max-md:invisible max-md:pointer-events-none'
-          }`}
+          className={
+            pathname !== '/'
+              ? 'max-md:pb-2'
+              : `max-md:absolute max-md:inset-x-0 max-md:top-full max-md:transition-[opacity,transform,visibility] max-md:duration-300 ${
+                  scrolled ? 'max-md:opacity-100 max-md:translate-y-0' : 'max-md:opacity-0 max-md:-translate-y-2 max-md:invisible max-md:pointer-events-none'
+                }`
+          }
         >
           <div className="max-w-[1200px] mx-auto px-4 max-md:px-3 mt-0.5 max-md:mt-1.5">
           <div className={`h-[46px] px-4 max-md:h-[42px] max-md:px-1.5 flex items-center gap-3 border transition-all duration-500 ${scrolled ? 'rounded-2xl bg-white/60 backdrop-blur-[10px] border-white/60 shadow-xs' : 'rounded-t-2xl max-md:rounded-2xl bg-ivory border-transparent'}`}>
             <ul className="flex-1 min-w-0 flex items-center gap-2 max-md:gap-1 overflow-x-scroll max-md:overflow-x-auto pb-0.5 max-md:pb-0 cat-scroll">
               {FEATURED_AISLES.map(aisle => {
                 const icon = CATEGORY_ICONS[aisle.name];
+                const goldIcon = GOLD_ICONS[aisle.name] || icon;
                 const isActive = activeCategory !== undefined && activeCategory.slug === resolveCategory(categories, aisle.slug)?.slug;
                 return (
                   <li key={aisle.slug} className="shrink-0" onMouseEnter={() => setMenuKey(aisle.slug)}>
@@ -659,8 +665,8 @@ export default function Header({ categories }: HeaderProps) {
                           className={`absolute inset-0 transition-opacity duration-300 ${scrolled ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'}`}
                           style={{
                             background: 'linear-gradient(160deg,#e9cd6a,#d4af37 55%,#a8861f)',
-                            WebkitMask: `url(${icon}) center / contain no-repeat`,
-                            mask: `url(${icon}) center / contain no-repeat`,
+                            WebkitMask: `url(${goldIcon}) center / contain no-repeat`,
+                            mask: `url(${goldIcon}) center / contain no-repeat`,
                           }}
                         />
                       </span>
