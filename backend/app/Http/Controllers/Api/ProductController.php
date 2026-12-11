@@ -40,7 +40,12 @@ class ProductController extends Controller
             $query->where('is_featured', true);
         }
 
-        // Sorting
+        if (in_array($request->query('availability'), ['out_of_stock', 'out_of_season'], true)) {
+            $query->shelf($request->query('availability'));
+        }
+
+        // Sorting: whatever the shopper picks, unavailable items stay listed but after the available ones
+        $query->shelfOrder();
         $sort = $request->query('sort', 'latest');
         // The reference store's sort menu: Featured, Best Selling, A-Z, Z-A, price both ways, date both ways
         match ($sort) {
@@ -70,6 +75,7 @@ class ProductController extends Controller
         $related = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->where('is_active', true)
+            ->shelfOrder()
             ->take(6)
             ->get();
 

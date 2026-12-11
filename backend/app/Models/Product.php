@@ -65,6 +65,23 @@ class Product extends Model
         return $this->sold_out ? 'Out of stock' : 'Available';
     }
 
+    /** Shop listings: available first, then out of stock (switched off or sold out), then out of season. */
+    public function scopeShelfOrder($query)
+    {
+        return $query->orderByRaw("CASE WHEN availability = 'out_of_season' THEN 2 WHEN availability = 'out_of_stock' OR (track_stock = 1 AND stock_quantity <= 0) THEN 1 ELSE 0 END");
+    }
+
+    /** The "Out of Stock" and "Out of Season" filters, matching what the product card says. */
+    public function scopeShelf($query, string $shelf)
+    {
+        if ($shelf === 'out_of_season') {
+            return $query->where('availability', 'out_of_season');
+        }
+
+        return $query->where(fn ($q) => $q->where('availability', 'out_of_stock')
+            ->orWhere(fn ($sold) => $sold->where('availability', '!=', 'out_of_season')->where('track_stock', true)->where('stock_quantity', '<=', 0)));
+    }
+
     protected $casts = [
         'price' => 'float',
         'compare_at_price' => 'float',
