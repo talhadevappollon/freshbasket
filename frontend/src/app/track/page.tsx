@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import Breadcrumb from '@/components/Breadcrumb';
 import CartDrawer from '@/components/CartDrawer';
 import CheckoutModal from '@/components/CheckoutModal';
 import OrderSuccessModal from '@/components/OrderSuccessModal';
@@ -105,6 +106,7 @@ export default function TrackOrderPage() {
       <ScrollUI />
 
       <main id="main-content" className="flex-1 w-full max-w-3xl mx-auto px-4 py-8 sm:py-12 pb-24 sm:pb-12">
+        <Breadcrumb trail={[{ label: 'Track your order' }]} />
         <div className="text-center mb-8">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-fresh-600 text-white flex items-center justify-center shadow-lg shadow-fresh-600/25">
             <PackageSearch className="w-7 h-7" />

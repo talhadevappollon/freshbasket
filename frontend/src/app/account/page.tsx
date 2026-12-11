@@ -8,6 +8,7 @@ import CartDrawer from '@/components/CartDrawer';
 import CheckoutModal from '@/components/CheckoutModal';
 import OrderSuccessModal from '@/components/OrderSuccessModal';
 import ScrollUI from '@/components/ScrollUI';
+import Breadcrumb from '@/components/Breadcrumb';
 import { useAuth } from '@/context/AuthContext';
 import { fetchCategories } from '@/lib/api';
 import { AccountError, AccountOrder, fetchAccountOrders } from '@/lib/account';
@@ -61,6 +62,7 @@ export default function AccountPage() {
       <ScrollUI />
 
       <main id="main-content" className="flex-1 w-full max-w-2xl mx-auto px-4 py-6 sm:py-10 pb-24 sm:pb-10">
+        <Breadcrumb trail={[{ label: 'Account' }]} />
         {!ready ? (
           <div className="py-24 flex justify-center text-fresh-600">
             <Loader2 className="w-8 h-8 animate-spin" />
@@ -138,7 +140,7 @@ export default function AccountPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-mono text-sm font-black text-fresh-800">{o.order_number}</span>
-                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${st.tone}`}>{st.label}</span>
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${st.tone}`}>{st.label}</span>
                           </div>
                           <p className="mt-1 text-xs text-slate-500">
                             {new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {o.items_count} {o.items_count === 1 ? 'item' : 'items'}

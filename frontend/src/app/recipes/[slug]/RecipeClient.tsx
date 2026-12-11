@@ -9,12 +9,13 @@ import CheckoutModal from '@/components/CheckoutModal';
 import OrderSuccessModal from '@/components/OrderSuccessModal';
 import ProductCard from '@/components/ProductCard';
 import ScrollUI from '@/components/ScrollUI';
+import Breadcrumb from '@/components/Breadcrumb';
 import { useCart } from '@/context/CartContext';
 import { fetchCategories, fetchProductBySlug } from '@/lib/api';
 import { unavailableLabel } from '@/lib/availability';
 import { Category, Product } from '@/types';
 import recipes from '@/data/recipes.json';
-import { ChevronRight, Clock, Users, ShoppingBasket, Check, ArrowLeft, Loader2 } from 'lucide-react';
+import { Clock, Users, ShoppingBasket, Check, ArrowLeft, Loader2 } from 'lucide-react';
 
 export default function RecipeClient({ slug }: { slug: string }) {
   const recipe = recipes.find(r => r.slug === slug);
@@ -56,15 +57,7 @@ export default function RecipeClient({ slug }: { slug: string }) {
       <Header categories={categories} />
       <ScrollUI />
       <main id="main-content" className="flex-1 max-w-[1200px] w-full mx-auto px-4 py-6 sm:py-10 pb-24 md:pb-12">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-slate-500 mb-5">
-          <Link href="/" className="hover:text-fresh-700">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-          <Link href="/recipes" className="hover:text-fresh-700">
-            Recipes
-          </Link>
-        </nav>
+        <Breadcrumb trail={[{ label: 'Recipes', href: '/recipes' }, { label: recipe?.title ?? 'Not found' }]} />
 
         {!recipe ? (
           <div className="text-center py-20">

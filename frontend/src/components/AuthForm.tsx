@@ -9,8 +9,8 @@ import { AccountError } from '@/lib/account';
 export type AuthFormView = 'login' | 'register';
 
 const inputClass =
-  'w-full h-12 px-4 rounded-xl border bg-white text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 transition';
-const okInput = 'border-slate-200 hover:border-fresh-300 focus:border-fresh-500 focus:ring-fresh-500/15';
+  'w-full h-12 px-4 rounded-lg border bg-white text-[15px] text-charcoal placeholder:text-slate-500 focus:outline-none focus:ring-4 transition';
+const okInput = 'border-[#d9cfae] hover:border-gold focus:border-forest focus:ring-forest/15';
 const badInput = 'border-brand-400 focus:border-brand-500 focus:ring-brand-500/15';
 
 function Field({
@@ -18,17 +18,20 @@ function Field({
   label,
   error,
   optional,
+  hideLabel,
   children,
 }: {
   id: string;
   label: string;
   error?: string;
   optional?: boolean;
+  /** the placeholder is the visible name (Figure 22); screen readers still get the label */
+  hideLabel?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-semibold text-slate-700 mb-1.5">
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'block text-sm font-semibold text-slate-700 mb-1.5'}>
         {label} {optional && <span className="font-normal text-slate-400">(optional)</span>}
       </label>
       {children}
@@ -68,7 +71,7 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
   const [fields, setFields] = useState<Record<string, string>>({});
   const firstField = useRef<HTMLInputElement>(null);
 
-  // switching tabs clears the errors of the other form
+  // switching between sign in and sign up clears the errors of the other form
   useEffect(() => {
     setError('');
     setFields({});
@@ -124,29 +127,12 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
 
   return (
     <form onSubmit={submit} noValidate className={className}>
-      <Heading id={titleId} className="text-xl font-black tracking-tight text-slate-900">
-        {view === 'login' ? 'Welcome back' : 'Create your account'}
+      <Heading id={titleId} className="text-center text-2xl font-bold text-forest">
+        {view === 'login' ? 'Login' : 'Create account'}
       </Heading>
-      <p className="text-sm text-slate-600 mt-0.5">
-        {view === 'login' ? 'Sign in to check out faster and see your orders.' : 'Save your details for faster checkout and keep your orders in one place.'}
+      <p className="text-center text-sm text-slate-600 mt-1">
+        {view === 'login' ? 'Please login using account detail below.' : 'Please fill in your details below.'}
       </p>
-
-      <div role="tablist" aria-label="Sign in or create account" className="mt-4 grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100">
-        {(['login', 'register'] as const).map(v => (
-          <button
-            key={v}
-            type="button"
-            role="tab"
-            aria-selected={view === v}
-            onClick={() => onViewChange(v)}
-            className={`h-11 rounded-xl text-sm font-bold transition-all cursor-pointer ${
-              view === v ? 'bg-white text-fresh-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {v === 'login' ? 'Sign in' : 'Create account'}
-          </button>
-        ))}
-      </div>
 
       {error && (
         <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl bg-brand-50 border border-brand-200 text-brand-800 p-3 text-sm">
@@ -157,7 +143,7 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
 
       <div className="mt-4 space-y-3.5">
         {view === 'login' ? (
-          <Field id="login" label="Phone number or email" error={fields.login}>
+          <Field id="login" label="Email or phone number" hideLabel error={fields.login}>
             <input
               id="login"
               ref={firstField}
@@ -165,7 +151,7 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
               onChange={e => setLogin(e.target.value)}
               autoComplete="username"
               inputMode="email"
-              placeholder="0300 1234567"
+              placeholder="Email or phone number"
               className={cls('login')}
               {...describe('login')}
             />
@@ -184,7 +170,7 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
           </>
         )}
 
-        <Field id="password" label="Password" error={fields.password}>
+        <Field id="password" label="Password" hideLabel={view === 'login'} error={fields.password}>
           <div className="relative">
             <input
               id="password"
@@ -192,7 +178,7 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
               value={password}
               onChange={e => setPassword(e.target.value)}
               autoComplete={view === 'login' ? 'current-password' : 'new-password'}
-              placeholder={view === 'login' ? 'Your password' : 'At least 6 characters'}
+              placeholder={view === 'login' ? 'Password' : 'At least 6 characters'}
               className={`${cls('password')} pr-12`}
               {...describe('password')}
             />
@@ -206,29 +192,39 @@ export default function AuthForm({ view, onViewChange, onDone, autoFocus = true,
             </button>
           </div>
         </Field>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="h-11 px-8 rounded-lg border-[1.5px] border-forest bg-forest text-ivory hover:bg-white hover:border-gold hover:text-forest disabled:opacity-70 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+        >
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+          {busy ? 'Please wait…' : view === 'login' ? 'Sign In' : 'Create account'}
+        </button>
         {view === 'login' && (
-          <div className="-mt-1.5 text-right">
-            <Link
-              href={`/forgot-password${login.includes('@') ? `?email=${encodeURIComponent(login.trim())}` : ''}`}
-              onClick={closeAuth}
-              className="inline-flex h-9 items-center text-[13px] font-semibold text-fresh-700 hover:text-fresh-900 hover:underline underline-offset-4"
-            >
-              Forgot password?
-            </Link>
-          </div>
+          <Link
+            href={`/forgot-password${login.includes('@') ? `?email=${encodeURIComponent(login.trim())}` : ''}`}
+            onClick={closeAuth}
+            className="inline-flex h-9 items-center text-sm text-forest hover:underline underline-offset-4"
+          >
+            Forgot your password?
+          </Link>
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={busy}
-        className="mt-5 w-full h-12 rounded-xl bg-fresh-700 hover:bg-fresh-800 active:bg-fresh-900 disabled:opacity-70 text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-fresh-700/20"
-      >
-        {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-        {busy ? 'Please wait…' : view === 'login' ? 'Sign in' : 'Create account'}
-      </button>
-
-      <p className="mt-3 text-center text-xs text-slate-500">You can still order without an account. Cash on delivery either way.</p>
+      <p className={`mt-4 text-sm text-slate-600 ${view === 'login' ? '' : 'text-center'}`}>
+        {view === 'register' && 'Already have an account? '}
+        <button
+          type="button"
+          onClick={() => onViewChange(view === 'login' ? 'register' : 'login')}
+          className="h-9 font-bold text-forest underline underline-offset-4 cursor-pointer"
+        >
+          {view === 'login' ? 'Create account' : 'Sign in'}
+        </button>
+      </p>
+      <p className="mt-1 text-center text-xs text-slate-500">You can still order without an account. Cash on delivery either way.</p>
     </form>
   );
 }
