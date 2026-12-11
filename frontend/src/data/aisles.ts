@@ -15,6 +15,7 @@ export const AISLES: Record<string, Aisle> = {
   fruits: { slug: 'fruits', name: 'Fruits', emoji: '🍎', blurb: 'Seasonal and imported fruit, delivered fresh' },
   vegetables: { slug: 'vegetables', name: 'Vegetables', emoji: '🥕', blurb: 'Farm vegetables, leafy greens and herbs' },
   nuts: { slug: 'karachi-nuts-and-dates', name: 'Nuts & Dates', emoji: '🥜', blurb: 'Nuts, dates, dried fruit and seeds' },
+  chicken: { slug: 'chicken-and-meat', name: 'Chicken & Meat', emoji: '🍗', blurb: 'Fresh chicken, beef, veal and mutton cuts' },
   bakery: { slug: 'bakery-items', name: 'Bakery', emoji: '🥖', blurb: 'Breads, rolls and bakes' },
   dairy: { slug: 'dairy', name: 'Dairy', emoji: '🧀', blurb: 'Milk, yogurt, butter and cheese' },
   pantry: { slug: 'karachi-pantry', name: 'Pantry', emoji: '🫒', blurb: 'Sauces, spreads, snacks and kitchen staples' },
@@ -30,6 +31,7 @@ export const FEATURED_AISLES = [
   AISLES.fruits,
   AISLES.vegetables,
   AISLES.nuts,
+  AISLES.chicken,
   AISLES.bakery,
   AISLES.dairy,
   AISLES.pantry,
@@ -39,6 +41,12 @@ export const FEATURED_AISLES = [
   AISLES.tea,
   AISLES.beverages,
 ];
+
+/** Upcoming categories: their pages show the "Coming Soon" card. Remove a name here to put its products on sale. */
+const COMING_SOON = ['Bakery', 'Dairy', 'Pantry', 'Gift Basket', 'Frozen', 'Baby Food', 'Tea & Coffee', 'Beverages'];
+
+/** Takes a category name; a sub-category ("Dairy/Cheese") follows its parent. */
+export const isComingSoon = (categoryName: string) => COMING_SOON.includes(categoryName.split('/')[0].trim());
 
 /** Name of a category in the bundled catalogue file, looked up by its slug. */
 export function catalogueCategoryName(slug: string): string {

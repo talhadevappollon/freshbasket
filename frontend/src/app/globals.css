@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
+  --background: #f7f3ea;
   --foreground: #0f172a;
-  --brand: #16a34a;
+  --brand: #0f2e1e;
   --header-offset: 72px;
 }
 
@@ -40,7 +40,7 @@ h1, h2, h3 {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #16a34a;
+  background: #0f2e1e;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -58,7 +58,7 @@ h1, h2, h3 {
 }
 .on-dark :focus-visible,
 [data-surface='dark'] :focus-visible {
-  outline-color: #6ee7b7;
+  outline-color: #d4af37;
 }
 
 /* Skip link */
@@ -271,11 +271,11 @@ h1, h2, h3 {
 @media (max-width: 767px) {
   .m-hscroll {
     scrollbar-width: thin;
-    scrollbar-color: #3a7538 #e3ecdf;
+    scrollbar-color: #0f2e1e #ece5d3;
   }
   .m-hscroll::-webkit-scrollbar { height: 5px; }
-  .m-hscroll::-webkit-scrollbar-track { background: #e3ecdf; border-radius: 9999px; margin: 0 16px; }
-  .m-hscroll::-webkit-scrollbar-thumb { background: #3a7538; border-radius: 9999px; }
+  .m-hscroll::-webkit-scrollbar-track { background: #ece5d3; border-radius: 9999px; margin: 0 16px; }
+  .m-hscroll::-webkit-scrollbar-thumb { background: #0f2e1e; border-radius: 9999px; }
 }
 
 /* Phones: the category icon bar in the header swipes without the desktop scrollbar */

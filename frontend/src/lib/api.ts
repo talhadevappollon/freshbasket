@@ -33,12 +33,14 @@ export async function fetchProducts(params?: {
   sort?: string;
   per_page?: number;
   page?: number;
+  availability?: 'out_of_stock' | 'out_of_season' | '';
 }): Promise<{ data: Product[]; total: number }> {
   try {
     const query = new URLSearchParams();
     if (params?.category) query.set('category', params.category);
     if (params?.search) query.set('search', params.search);
     if (params?.featured) query.set('featured', '1');
+    if (params?.availability) query.set('availability', params.availability);
     if (params?.sort) query.set('sort', params.sort);
     if (params?.per_page) query.set('per_page', params.per_page.toString());
     if (params?.page && params.page > 1) query.set('page', params.page.toString());
@@ -51,6 +53,9 @@ export async function fetchProducts(params?: {
   } catch {
     console.warn('API unavailable, falling back to local dataset for products');
   }
+
+  // the bundled file carries no stock or season information
+  if (params?.availability) return { data: [], total: 0 };
 
   let prods: Product[] = (fallbackData.products as any[]).map((p, i) => ({
     id: i + 1,

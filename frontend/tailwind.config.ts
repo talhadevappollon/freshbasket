@@ -1,8 +1,9 @@
 import type { Config } from "tailwindcss";
 
+// Handover palette: Deep Forest Green #0F2E1E is 800; lighter steps keep AA contrast for text and buttons.
 const FRESH_SCALE = {
-  50: '#f3f7f3', 100: '#e7efe6', 200: '#cde0cc', 300: '#a5cca4', 400: '#6db26c', 500: '#478f45',
-  600: '#3a7538', 700: '#2e5d2d', 800: '#254724', 900: '#1d361c', 950: '#101e10',
+  50: '#f1f6f2', 100: '#e1ede4', 200: '#c3dbc9', 300: '#93bda0', 400: '#5a9770', 500: '#2f7450',
+  600: '#1b5236', 700: '#143f29', 800: '#0f2e1e', 900: '#0c2619', 950: '#081a11',
 };
 const BRAND_SCALE = {
   50: '#fdf2f1', 100: '#fce4e4', 200: '#f9c9c8', 300: '#f69a98', 400: '#f44d48', 500: '#d4261e',
@@ -26,14 +27,21 @@ const config: Config = {
         '4.5': '1.125rem',
         '5.5': '1.375rem',
       },
+      // One weight rhythm site-wide (handover section 15): nothing heavier than 700
+      fontWeight: { bold: '600', extrabold: '700', black: '700' },
       fontFamily: {
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        script: ['var(--font-script)', 'cursive'],
         sans: ['var(--font-geist-sans)', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         mono: ['var(--font-geist-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
-        // Brand palette, sampled from the Fresh House logo: leaf green #478f45 and apple red #b20f0b.
-        // `fresh` is the primary green. 500 is the exact logo green (icons, large shapes); 600+ pass AA
-        // contrast under white text, so buttons use 600/700.
+        // Fresh House handover theme. `fresh` is the Deep Forest Green scale.
+        forest: '#0f2e1e',
+        gold: '#d4af37',
+        ivory: '#f7f3ea',
+        charcoal: '#121212',
+        slate: { 50: '#f7f3ea' }, // every page surface is warm ivory
         fresh: FRESH_SCALE,
         // `brand` is the accent red (600 is the exact logo red): sale badges, basket count, key highlights.
         brand: BRAND_SCALE,
