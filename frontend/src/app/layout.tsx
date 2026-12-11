@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import { Great_Vibes, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
 import AuthModal from '@/components/AuthModal';
-import { DeliveryProvider } from '@/context/DeliveryContext';
-import DeliverToModal from '@/components/DeliverToModal';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -20,6 +19,9 @@ const geistMono = localFont({
   weight: '100 900',
   display: 'swap',
 });
+
+const serif = Playfair_Display({ subsets: ['latin'], variable: '--font-serif', display: 'swap' });
+const script = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '--font-script', display: 'swap' });
 
 export const metadata: Metadata = {
   // Absolute base so Open Graph / icon URLs resolve to the real site instead of localhost
@@ -47,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#10240f',
+  themeColor: '#0f2e1e',
   width: 'device-width',
   initialScale: 1,
 };
@@ -60,17 +62,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased text-slate-800 bg-slate-50 selection:bg-fresh-500 selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} ${script.variable} font-sans antialiased text-slate-800 bg-slate-50 selection:bg-fresh-500 selection:text-white`}
       >
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
         <AuthProvider>
-          <DeliveryProvider>
-            <CartProvider>{children}</CartProvider>
-            <AuthModal />
-            <DeliverToModal />
-          </DeliveryProvider>
+          <CartProvider>{children}</CartProvider>
+          <AuthModal />
         </AuthProvider>
       </body>
     </html>

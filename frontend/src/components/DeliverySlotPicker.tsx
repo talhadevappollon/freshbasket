@@ -42,7 +42,7 @@ export default function DeliverySlotPicker({ date, windowKey, onChange }: Props)
               }`}
             >
               <span className="text-sm font-bold">{d.label}</span>
-              <span className="text-[11px] text-gray-500">{d.short}</span>
+              <span className="text-xs text-gray-500">{d.short}</span>
             </button>
           );
         })}
@@ -72,7 +72,7 @@ export default function DeliverySlotPicker({ date, windowKey, onChange }: Props)
               </span>
               <span className="leading-tight">
                 <span className="block text-sm font-bold whitespace-nowrap">{w.label}</span>
-                {w.hint && <span className="block text-[11px] text-gray-500">{w.hint}</span>}
+                {w.hint && <span className="block text-xs text-gray-500">{w.hint}</span>}
               </span>
             </button>
           );

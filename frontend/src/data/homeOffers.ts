@@ -57,27 +57,19 @@ export const GIFTS: Offer[] = [
 
 /** Nuts · Dates · Mixed Nuts · Seeds · Snack Pack tiles (category slugs from the catalogue) */
 export const NUT_TILES = [
-  { name: 'Nuts', slug: 'nuts', blurb: 'Crunch into healthy goodness! Discover a variety of nuts to fuel your day with nature’s best.', bg: '#f3c24b', ink: '#fbd45a', image: '/home/tile-nuts.webp' },
-  { name: 'Dates', slug: 'dates', blurb: 'Sweeten your snack time with premium dates, perfect for a natural energy boost.', bg: '#f4775a', ink: '#ffc2a8', image: '/home/tile-dates.webp' },
-  { name: 'Mixed Nuts', slug: 'mixed-nuts', blurb: 'The best of both worlds! Indulge in a delicious mix of your favourite nuts.', bg: '#ffa500', ink: '#ffd27a', image: '/home/tile-mixed-nuts.webp' },
-  { name: 'Seeds', slug: 'seeds', blurb: 'Small but mighty! Power up with nutrient-rich seeds, packed with goodness.', bg: '#6bcdad', ink: '#9ff0d2', image: '/home/tile-seeds.webp' },
-  {
-    name: 'Snack Pack',
-    slug: 'karachi-nuts-and-dates-snack-packs',
-    blurb: 'Snack smart, snack tasty! Grab convenient snack packs for all your cravings.',
-    bg: '#c1f21a',
-    ink: '#d9ff63',
-    image: 'https://cdn.shopify.com/s/files/1/0742/6591/9805/files/BrazilianNuts-SnackPack.jpg?v=1721741423',
-  },
-];
+  { name: 'Nuts', slug: 'nuts', theme: 'forest', blurb: 'Crunch into healthy goodness! Discover a variety of nuts to fuel your day.', image: '/home/bowl-nuts.png' },
+  { name: 'Dates', slug: 'dates', theme: 'ivory', blurb: 'Sweeten your snack time with premium dates for a natural energy boost.', image: '/home/bowl-dates.png' },
+  { name: 'Mixed Nuts', slug: 'mixed-nuts', theme: 'charcoal', blurb: 'The best of both worlds! Indulge in a delicious mix of premium nuts.', image: '/home/bowl-mixed-nuts.png' },
+  { name: 'Seeds', slug: 'seeds', theme: 'ivory', blurb: 'Small but mighty! Power up with nutrient-rich seeds packed with goodness.', image: '/home/bowl-seeds.png' },
+  { name: 'Snack Pack', slug: 'karachi-nuts-and-dates-snack-packs', theme: 'forest', blurb: 'Snack smart, snack tasty! Grab convenient snack packs for all your cravings.', image: '/home/snack-pack.png' },
+] as const;
 
 export const COMMITMENTS = [
-  { label: 'Same-Day Delivery', icon: 'MapPin' },
-  { label: 'Order and pick up', icon: 'Smartphone' },
-  { label: 'Authentic goods', icon: 'PackageCheck' },
+  { label: 'Authentic Goods', icon: 'PackageCheck' },
   { label: 'Farm-to-Table', icon: 'Sprout' },
   { label: 'Handcrafted Products', icon: 'HandHeart' },
   { label: 'Loyalty Rewards', icon: 'Gift' },
   { label: 'Multiple Payment Options', icon: 'CreditCard' },
   { label: 'Order & Collect', icon: 'Store' },
+  { label: 'Same-Day Delivery', icon: 'MapPin' },
 ] as const;

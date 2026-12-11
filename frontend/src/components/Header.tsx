@@ -8,14 +8,17 @@ import { useCart } from '@/context/CartContext';
 import { Product, Category } from '@/types';
 import { fetchProducts } from '@/lib/api';
 import { PLACEHOLDER_IMG } from '@/lib/placeholder';
+import { unavailableLabel } from '@/lib/availability';
 import AccountButton from '@/components/AccountButton';
+import ClubCardIcon from '@/components/ClubCardIcon';
+import { HELPLINE, HELPLINE_TEL } from '@/data/contact';
 import MobileTabBar from '@/components/MobileTabBar';
 import WhatsAppFab from '@/components/WhatsAppFab';
 import { useAuth } from '@/context/AuthContext';
 import { CATEGORY_ICONS } from '@/data/categoryIcons';
 import { FEATURED_AISLES, resolveCategory } from '@/data/aisles';
 import {
-  ShoppingBag,
+  ShoppingCart,
   Search,
   Phone,
   X,
@@ -282,10 +285,19 @@ function SearchBox({ inputRef }: SearchBoxProps) {
                         <span className="block text-sm font-semibold text-slate-900 truncate">{p.name}</span>
                         <span className="flex items-center gap-2 text-xs text-slate-500">
                           <span>{p.unit}</span>
-                          <span className="font-bold text-fresh-700">PKR {p.price.toLocaleString()}</span>
+                          {p.availability !== 'out_of_season' && <span className="font-bold text-fresh-700">PKR {p.price.toLocaleString()}</span>}
                         </span>
                       </span>
                     </Link>
+                    {unavailableLabel(p) ? (
+                      <span
+                        className={`shrink-0 h-9 px-3 rounded-lg border text-xs font-bold flex items-center ${
+                          p.availability === 'out_of_season' ? 'border-[#b8a88a] bg-[#efece6] text-[#4a4a4a]' : 'border-[#9b1c1c] bg-[#fdf2f2] text-[#9b1c1c]'
+                        }`}
+                      >
+                        {unavailableLabel(p)}
+                      </span>
+                    ) : (
                     <button
                       type="button"
                       onClick={() => addToCart(p, 1)}
@@ -295,6 +307,7 @@ function SearchBox({ inputRef }: SearchBoxProps) {
                       <Plus className="w-3.5 h-3.5" />
                       Add
                     </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -475,7 +488,7 @@ export default function Header({ categories }: HeaderProps) {
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-40 pt-2"
+        className={`sticky top-0 z-40 pt-2 transition-colors duration-500 ${scrolled ? 'bg-transparent' : 'bg-forest'}`}
         onMouseLeave={() => {
           closeMega();
           setMenuKey(null);
@@ -485,10 +498,10 @@ export default function Header({ categories }: HeaderProps) {
         {/* Main bar */}
         <div className="max-w-[1200px] mx-auto px-3 md:px-4">
           <div
-            className={`flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2 md:gap-4 pl-3.5 pr-2 py-1.5 md:px-5 md:py-2 rounded-2xl border transition-all duration-500 ${
+            className={`flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-2 md:gap-4 pl-3.5 pr-2 py-1.5 md:px-5 md:py-2.5 rounded-2xl border transition-all duration-500 ${
               scrolled
-                ? 'bg-[#cfeed4]/80 backdrop-blur-xl border-[#8fcf9b]/60 shadow-[0_12px_28px_-16px_rgba(8,40,24,0.3)]'
-                : 'bg-gradient-to-r from-fresh-950 to-[#0f3a26] border-[#d9b25a]/40 shadow-[0_10px_24px_-14px_rgba(8,40,24,0.6)]'
+                ? 'bg-[rgba(15,46,30,0.10)] backdrop-blur-[10px] border-white/50 shadow-[0_12px_28px_-16px_rgba(8,40,24,0.3)]'
+                : 'bg-forest border-transparent'
             }`}
           >
             <button
@@ -497,7 +510,7 @@ export default function Header({ categories }: HeaderProps) {
               aria-label="Open category menu"
               aria-expanded={drawerOpen}
               className={`hidden md:flex lg:hidden order-1 w-11 h-11 -ml-2 rounded-xl items-center justify-center cursor-pointer transition-colors ${
-                scrolled ? 'text-slate-800 hover:bg-slate-100' : 'text-emerald-50 hover:bg-white/10'
+                scrolled ? 'text-forest hover:bg-white/60' : 'text-gold hover:bg-white/10'
               }`}
             >
               <Menu className="w-6 h-6" />
@@ -529,7 +542,7 @@ export default function Header({ categories }: HeaderProps) {
                     scrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'
                   }`}
                   style={{
-                    background: 'linear-gradient(180deg,#f8e9ae 0%,#dcb355 38%,#a8741f 64%,#efcf7c 100%)',
+                    background: 'linear-gradient(180deg,#e6c75a 0%,#d4af37 55%,#c19d2c 100%)',
                     WebkitMaskImage: 'url(/logo.png)',
                     maskImage: 'url(/logo.png)',
                     WebkitMaskSize: '100% 100%',
@@ -556,23 +569,27 @@ export default function Header({ categories }: HeaderProps) {
               <button
                 type="button"
                 onClick={() => setMobileSearchOpen(false)}
-                className={`md:hidden shrink-0 h-10 px-1.5 text-sm font-semibold cursor-pointer ${scrolled ? 'text-slate-600 hover:text-fresh-800' : 'text-emerald-50 hover:text-white'}`}
+                className={`md:hidden shrink-0 h-10 px-1.5 text-sm font-semibold cursor-pointer ${scrolled ? 'text-forest' : 'text-gold'}`}
               >
                 Cancel
               </button>
             </div>
 
             <div className="order-3 md:order-4 flex items-center gap-2">
+              {/* Gold "Fresh House Club" pill, identical at the top of the page and while scrolled */}
               <button
                 type="button"
                 onClick={() => router.push('/membership-plans')}
-                aria-label="Fresh House Membership Club: view membership plans"
-                className="hidden md:flex relative items-center h-[32px] rounded-full bg-[#b3e4b9] text-fresh-950 border border-[#d9b25a]/70 shadow-[0_0_0_2px_rgba(217,178,90,0.18)] hover:shadow-[0_0_0_2px_rgba(217,178,90,0.4)] transition-shadow duration-300 cursor-pointer"
+                aria-label="Fresh House Club: view membership plans"
+                className="hidden md:flex items-center gap-2 h-10 px-1 rounded-full bg-gold text-forest hover:brightness-105 transition cursor-pointer"
               >
-                <span className="pl-3.5 pr-2.5 text-xs font-semibold whitespace-nowrap">Membership Club</span>
-                <span className="relative h-[26px] mr-[3px] px-3 rounded-full bg-fresh-950 text-white text-xs font-bold flex items-center whitespace-nowrap">
-                  {/* Crown sits centred over the black Join Now pill, at the same height as before */}
-                  <Crown className="absolute -top-[13px] left-1/2 -translate-x-1/2 w-4 h-4 text-[#d9ac4e] drop-shadow" strokeWidth={1.8} aria-hidden="true" />
+                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f3dc8b] to-[#b8922e] border border-ivory flex items-center justify-center">
+                  <ClubCardIcon />
+                </span>
+                <span className="text-[13px] font-bold whitespace-nowrap">Fresh House Club</span>
+                <span className="relative h-8 px-3 rounded-full bg-forest text-gold text-xs font-bold flex items-center whitespace-nowrap">
+                  {/* Client review option (handover 16.5): delete this crown if it looks cluttered */}
+                  <Crown className="absolute -top-[11px] left-1/2 -translate-x-1/2 w-4 h-4 text-gold drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]" strokeWidth={2} aria-hidden="true" />
                   Join Now
                 </span>
               </button>
@@ -581,7 +598,7 @@ export default function Header({ categories }: HeaderProps) {
                 onClick={mobileSearchOpen ? () => setMobileSearchOpen(false) : openMobileSearch}
                 aria-label={mobileSearchOpen ? 'Close search' : 'Search products'}
                 aria-expanded={mobileSearchOpen}
-                className="md:hidden flex items-center justify-center w-9 h-9 shrink-0 rounded-xl border border-slate-200 bg-white hover:bg-fresh-50 hover:border-fresh-300 text-slate-700 hover:text-fresh-800 active:scale-95 shadow-xs transition-all duration-200 cursor-pointer"
+                className="md:hidden flex items-center justify-center w-9 h-9 shrink-0 rounded-full border border-gold bg-ivory text-forest active:scale-95 transition-all duration-200 cursor-pointer"
               >
                 <Search className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -590,22 +607,15 @@ export default function Header({ categories }: HeaderProps) {
                 type="button"
                 onClick={() => setIsCartOpen(true)}
                 aria-label={`Open basket, ${totalItems} item${totalItems === 1 ? '' : 's'}, PKR ${subtotal.toLocaleString()}`}
-                className={`flex items-center gap-3 h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200 bg-white text-slate-900 hover:bg-fresh-50 shadow-xs active:scale-[0.97] transition-all duration-300 cursor-pointer md:border-0 md:rounded-full md:w-[34px] md:h-[34px] md:px-0 md:justify-center md:shadow-none`}
+                className="relative flex items-center justify-center w-9 h-9 md:w-10 md:h-10 shrink-0 rounded-full border border-gold bg-ivory text-forest hover:bg-white active:scale-95 transition cursor-pointer"
               >
-                <span className="relative">
-                  <ShoppingBag className="w-4 h-4" />
-                  {totalItems > 0 && (
-                    <span
-                      key={bumpKey}
-                      className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-brand-600 text-white ring-2 ring-white text-[10px] font-black flex items-center justify-center animate-bump"
-                    >
-                      {totalItems}
-                    </span>
-                  )}
-                </span>
-                <span className="hidden sm:block md:hidden text-left leading-tight">
-                  <span className="block text-[11px] text-slate-500 font-medium">My basket</span>
-                  <span className="block text-sm font-bold tabular-nums">PKR {subtotal.toLocaleString()}</span>
+                <ShoppingCart className="w-[18px] h-[18px]" aria-hidden="true" />
+                {/* always shown, 0 included */}
+                <span
+                  key={bumpKey}
+                  className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold text-forest border border-forest text-[11px] font-black leading-none flex items-center justify-center animate-bump"
+                >
+                  {totalItems}
                 </span>
               </button>
             </div>
@@ -620,7 +630,7 @@ export default function Header({ categories }: HeaderProps) {
           }`}
         >
           <div className="max-w-[1200px] mx-auto px-4 max-md:px-3 mt-0.5 max-md:mt-1.5">
-          <div className={`h-[44px] px-4 max-md:h-[42px] max-md:px-1.5 rounded-2xl flex items-center gap-3 transition-colors duration-500 ${scrolled ? 'bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-xs' : 'bg-[#f3f4ef] border border-slate-200/70'}`}>
+          <div className={`h-[46px] px-4 max-md:h-[42px] max-md:px-1.5 flex items-center gap-3 border transition-all duration-500 ${scrolled ? 'rounded-2xl bg-white/60 backdrop-blur-[10px] border-white/60 shadow-xs' : 'rounded-t-2xl max-md:rounded-2xl bg-ivory border-transparent'}`}>
             <ul className="flex-1 min-w-0 flex items-center gap-2 max-md:gap-1 overflow-x-scroll max-md:overflow-x-auto pb-0.5 max-md:pb-0 cat-scroll">
               {FEATURED_AISLES.map(aisle => {
                 const icon = CATEGORY_ICONS[aisle.name];
@@ -630,27 +640,30 @@ export default function Header({ categories }: HeaderProps) {
                     <Link
                       href={`/category/${aisle.slug}`}
                       aria-current={isActive ? 'true' : undefined}
-                      className={`group flex items-center gap-2 max-md:gap-1.5 h-[34px] px-3 max-md:px-2 rounded-xl text-[14px] max-md:text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ${
-                        isActive ? 'bg-white text-fresh-800 ring-1 ring-fresh-200 shadow-xs' : menuKey === aisle.slug ? 'text-fresh-600' : 'text-slate-800 hover:text-fresh-800 active:bg-fresh-50'
+                      className={`group flex items-center gap-2 max-md:gap-1.5 h-[34px] px-3 max-md:px-2 rounded-full text-[14px] max-md:text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 ${
+                        isActive || menuKey === aisle.slug ? 'bg-white text-forest shadow-xs' : 'text-charcoal hover:bg-white hover:text-forest'
                       }`}
                     >
-                      {icon ? (
+                      {/* Gold silhouette at the top of the page; the full-colour illustration on hover and once scrolled */}
+                      <span className="relative block w-7 h-7 max-md:w-6 max-md:h-6 shrink-0">
                         <img
                           src={icon}
                           alt=""
-                          width={36}
-                          height={36}
-                          loading="lazy"
+                          width={28}
+                          height={28}
                           decoding="async"
-                          className={`w-7 h-7 max-md:w-6 max-md:h-6 object-contain transition-all duration-300 group-hover:scale-110 group-hover:grayscale-0 group-hover:saturate-150 ${isActive ? '' : 'grayscale contrast-125 brightness-75'}`}
+                          className={`w-full h-full object-contain transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
                         />
-                      ) : (
-                        <CupSoda
-                          className={`w-7 h-7 p-1 transition-all duration-300 group-hover:scale-110 group-hover:text-fresh-600 ${isActive ? 'text-fresh-600' : 'text-slate-600'}`}
-                          strokeWidth={1.3}
+                        <span
                           aria-hidden="true"
+                          className={`absolute inset-0 transition-opacity duration-300 ${scrolled ? 'opacity-0' : 'opacity-100 group-hover:opacity-0'}`}
+                          style={{
+                            background: 'linear-gradient(160deg,#e9cd6a,#d4af37 55%,#a8861f)',
+                            WebkitMask: `url(${icon}) center / contain no-repeat`,
+                            mask: `url(${icon}) center / contain no-repeat`,
+                          }}
                         />
-                      )}
+                      </span>
                       {aisle.name}
                     </Link>
                   </li>
@@ -684,7 +697,7 @@ export default function Header({ categories }: HeaderProps) {
                           <span className="text-2xl" aria-hidden="true">🛒</span>
                         )}
                       </span>
-                      <span className="block mt-2 text-[12.5px] font-medium text-[#173c2a] leading-tight group-hover:text-fresh-600">{childLabel(k)}</span>
+                      <span className="block mt-2 text-[12.5px] font-medium text-forest leading-tight group-hover:underline">{childLabel(k)}</span>
                     </Link>
                   </li>
                 ))}
@@ -905,8 +918,8 @@ export default function Header({ categories }: HeaderProps) {
               <Link href="/contact" onClick={() => setDrawerOpen(false)} className="flex items-center gap-2 text-slate-800 font-semibold h-11">
                 <MessageSquare className="w-4 h-4 text-fresh-600" /> Contact us
               </Link>
-              <a href="tel:+9221111373742" className="flex items-center gap-2 text-slate-700 h-11">
-                <Phone className="w-4 h-4 text-fresh-600" /> +92 21 111-373-742
+              <a href={HELPLINE_TEL} className="flex items-center gap-2 text-slate-700 h-11">
+                <Phone className="w-4 h-4 text-fresh-600" /> {HELPLINE}
               </a>
             </div>
           </div>

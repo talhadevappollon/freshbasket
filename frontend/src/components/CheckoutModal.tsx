@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
-import { useDelivery } from '@/context/DeliveryContext';
 import { KARACHI_AREAS } from '@/data/deliveryAreas';
 import { submitCheckout } from '@/lib/api';
 import { OrderCustomer } from '@/types';
@@ -38,7 +37,6 @@ export default function CheckoutModal() {
   } = useCart();
 
   const { account, refreshAccount } = useAuth();
-  const { location: deliverTo } = useDelivery();
 
   // Split name for First & Last name fields
   const [firstName, setFirstName] = useState('');
@@ -111,12 +109,14 @@ export default function CheckoutModal() {
     if (account.delivery_address) setAddress(account.delivery_address);
   }, [isCheckoutOpen, account]);
 
-  // Sync delivery area from header picker
+  // Delivery instructions typed on the View Cart page
   useEffect(() => {
-    if (!isCheckoutOpen || !deliverTo) return;
-    setCity(deliverTo.city);
-    setArea(deliverTo.area);
-  }, [isCheckoutOpen, deliverTo]);
+    if (!isCheckoutOpen) return;
+    try {
+      const saved = localStorage.getItem('fb_notes');
+      if (saved) setOrderNotes(saved);
+    } catch {}
+  }, [isCheckoutOpen]);
 
   // Ensure slot stays valid
   useEffect(() => {
@@ -238,6 +238,7 @@ export default function CheckoutModal() {
       const res = await submitCheckout(customerPayload, items);
       if (res.success && res.order) {
         try {
+          localStorage.removeItem('fb_notes');
           localStorage.setItem(
             'fb_last_order',
             JSON.stringify({ n: res.order.order_number, p: contactPhone })
@@ -478,7 +479,7 @@ export default function CheckoutModal() {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-gray-900">Standard Express Delivery ({city})</p>
-                      <p className="text-[11px] text-gray-500">Delivered directly to your door in refrigerated temperature-controlled bags</p>
+                      <p className="text-xs text-gray-500">Delivered directly to your door in refrigerated temperature-controlled bags</p>
                     </div>
                   </div>
                   <span className="text-xs font-bold text-gray-900">
@@ -533,13 +534,13 @@ export default function CheckoutModal() {
                         <span className="text-sm font-semibold text-gray-900">Credit card</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-blue-900 text-white text-[10px] font-black tracking-wider">
+                        <span className="px-1.5 py-0.5 rounded bg-blue-900 text-white text-xs font-black tracking-wider">
                           VISA
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-black tracking-wider">
+                        <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-xs font-black tracking-wider">
                           MC
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-black tracking-wider">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-black tracking-wider">
                           PAYPAK
                         </span>
                       </div>
@@ -699,7 +700,7 @@ export default function CheckoutModal() {
                           alt={item.product.name}
                           className="max-h-full max-w-full object-contain"
                         />
-                        <span className="absolute -top-1 -right-1 bg-gray-600 text-white text-[10px] font-black rounded-full w-4 h-4 flex items-center justify-center shadow-xs">
+                        <span className="absolute -top-1 -right-1 bg-gray-600 text-white text-xs font-black rounded-full w-4 h-4 flex items-center justify-center shadow-xs">
                           {item.quantity}
                         </span>
                       </div>
@@ -708,11 +709,11 @@ export default function CheckoutModal() {
                           {item.product.name}
                         </p>
                         {item.variant && (
-                          <span className="inline-block px-1.5 py-0.2 rounded bg-fresh-50 text-fresh-800 text-[10px] font-bold border border-fresh-200 mt-0.5">
+                          <span className="inline-block px-1.5 py-0.2 rounded bg-fresh-50 text-fresh-800 text-xs font-bold border border-fresh-200 mt-0.5">
                             {item.variant.title}
                           </span>
                         )}
-                        <p className="text-[11px] text-gray-500">{item.variant?.unit || item.product.unit}</p>
+                        <p className="text-xs text-gray-500">{item.variant?.unit || item.product.unit}</p>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-xs font-bold text-gray-900">
@@ -746,7 +747,7 @@ export default function CheckoutModal() {
                 </div>
                 {discountMsg && (
                   <p
-                    className={`mt-1.5 text-[11px] font-medium ${
+                    className={`mt-1.5 text-xs font-medium ${
                       discountMsg.type === 'ok' ? 'text-fresh-700' : 'text-rose-600'
                     }`}
                   >
@@ -787,7 +788,7 @@ export default function CheckoutModal() {
                 <div className="pt-3 border-t border-gray-300 flex justify-between items-baseline text-gray-900">
                   <div>
                     <span className="text-sm font-black">Total</span>
-                    <span className="block text-[10px] text-gray-500 font-normal">
+                    <span className="block text-xs text-gray-500 font-normal">
                       Including taxes & delivery
                     </span>
                   </div>
@@ -823,7 +824,7 @@ export default function CheckoutModal() {
               </div>
 
               {/* Guarantee badges */}
-              <div className="pt-2 grid grid-cols-2 gap-2 text-[10px] text-gray-500 text-center">
+              <div className="pt-2 grid grid-cols-2 gap-2 text-xs text-gray-500 text-center">
                 <div className="p-2 rounded-lg bg-white/80 border border-gray-200/60 flex items-center justify-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-fresh-600" />
                   <span>100% Guaranteed</span>

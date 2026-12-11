@@ -9,7 +9,7 @@ import CheckoutModal from '@/components/CheckoutModal';
 import OrderSuccessModal from '@/components/OrderSuccessModal';
 import PromoRewardsModal from '@/components/PromoRewardsModal';
 import ScrollUI from '@/components/ScrollUI';
-import { FaqSection, NewsletterBanner } from '@/components/HomeSections';
+import { NewsletterBanner } from '@/components/HomeSections';
 import MobileCatalogue from '@/components/MobileCatalogue';
 import Footer from '@/components/Footer';
 import {
@@ -20,7 +20,6 @@ import {
   BundlesAndGifts,
   RecipeIdeas,
   NutTiles,
-  CommitmentBar,
 } from '@/components/home/DesktopHome';
 import { fetchCategories } from '@/lib/api';
 import { Category, Product } from '@/types';
@@ -88,6 +87,7 @@ export default function Home() {
             side="left"
             onQuickView={setQuickViewProduct}
           />
+          <CategoryShowcase title="Fresh Chicken & Meat" slug="chicken-and-meat" banner="/home/banner-chicken.jpg" bannerAlt="Fresh chicken and meat, nature's best delivered fresh" side="left" onQuickView={setQuickViewProduct} />
           <div className="mt-14">
             <MembershipSection />
             <BundlesAndGifts />
@@ -96,15 +96,11 @@ export default function Home() {
           <NutTiles />
         </div>
 
-        <FaqSection />
         <NewsletterBanner />
-        <div className="-mb-32 sm:-mb-16 relative">
-          <CommitmentBar />
-        </div>
       </main>
 
       <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
-      <PromoRewardsModal linkUrl="#products-section" rewardCoupon="FRESH10" />
+      <PromoRewardsModal />
       <CartDrawer />
       <CheckoutModal />
       <OrderSuccessModal />

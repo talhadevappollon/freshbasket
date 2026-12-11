@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Truck, Banknote, Clock, Sparkles, Milk, Croissant, CupSoda, Gift, ShoppingBasket, Check, ChevronDown, Plus, MessageCircle, Timer, Apple, Carrot } from 'lucide-react';
+import { Truck, Banknote, Clock, Sparkles, Milk, Croissant, CupSoda, Gift, ShoppingBasket, Check, Plus, Timer, Apple, Carrot } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import { AISLES } from '@/data/aisles';
 import { useCart } from '@/context/CartContext';
@@ -413,111 +413,6 @@ export function HowItWorks() {
 }
 
 /* ------------------------------------------------------------------ */
-/* FaqSection                                                          */
-/* ------------------------------------------------------------------ */
-
-const FAQS = [
-  {
-    q: 'Which areas of Karachi do you deliver to?',
-    a: 'We deliver across Karachi, including DHA, Clifton, Gulshan-e-Iqbal, PECHS, North Nazimabad, KDA Scheme 1, Gulistan-e-Jauhar and Bahria Town. Express orders usually arrive within 2 hours.',
-  },
-  {
-    q: 'Is there a minimum order, and when is delivery free?',
-    a: 'There is no strict minimum order. Delivery is free when your basket is over PKR 2,500; smaller baskets pay a flat delivery fee shown at checkout.',
-  },
-  {
-    q: 'Can I pay cash on delivery?',
-    a: 'Yes. Cash on delivery is available on every order, so you can check your groceries at the door and pay the rider afterwards.',
-  },
-  {
-    q: 'What if something is not fresh?',
-    a: 'Tell us on WhatsApp or by phone as soon as you open the order. If any fruit, vegetable or dairy item is not fresh, we replace it or refund it.',
-  },
-  {
-    q: 'Can I order on WhatsApp instead of the website?',
-    a: 'Yes. Send your grocery list, a photo of a handwritten note or a voice note to our WhatsApp number and a personal shopper will pack and deliver it.',
-  },
-  {
-    q: 'Can I change or cancel an order after placing it?',
-    a: 'You can change or cancel until the order is packed. Call or message us with your order details and we will update it straight away.',
-  },
-];
-
-export function FaqSection() {
-  const baseId = useId();
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  return (
-    <Reveal as="section" className="max-w-[1200px] mx-auto px-4 py-10">
-      <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
-        <div className="lg:col-span-4">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Questions before you order</h2>
-          <p className="mt-3 text-sm sm:text-base text-slate-600">
-            Quick answers about delivery, payment and freshness in Karachi. Can’t find yours? Ask us directly.
-          </p>
-          <a
-            href="https://wa.me/923001234567"
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 inline-flex items-center gap-2 h-12 px-5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 active:bg-emerald-800 transition-colors duration-200"
-          >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            Ask on WhatsApp
-          </a>
-        </div>
-
-        <div className="lg:col-span-8 space-y-3">
-          {FAQS.map((item, i) => {
-            const open = openIndex === i;
-            const buttonId = `${baseId}-q-${i}`;
-            const panelId = `${baseId}-a-${i}`;
-            return (
-              <div
-                key={item.q}
-                className={`rounded-2xl border transition-colors duration-200 ${
-                  open ? 'bg-fresh-50 border-fresh-300' : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
-                }`}
-              >
-                <h3>
-                  <button
-                    type="button"
-                    id={buttonId}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={() => setOpenIndex(open ? null : i)}
-                    className={`w-full flex items-center justify-between gap-4 px-5 min-h-[56px] py-3 text-left text-base font-bold cursor-pointer transition-colors duration-200 ${
-                      open ? 'text-fresh-900' : 'text-slate-900'
-                    }`}
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 shrink-0 transition-transform duration-300 ease-out-expo ${
-                        open ? 'rotate-180 text-fresh-700' : 'text-slate-500'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </h3>
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={buttonId}
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out-expo ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="px-5 pb-5 text-sm sm:text-base text-slate-700 leading-relaxed">{item.a}</p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </Reveal>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* NewsletterBanner                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -544,7 +439,7 @@ export function NewsletterBanner() {
     <Reveal as="section" className="max-w-[1200px] mx-auto px-4 py-10">
       <div
         data-surface="dark"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fresh-950 via-fresh-900 to-[#173216] px-6 py-10 sm:px-12 sm:py-14 text-white"
+        className="relative overflow-hidden rounded-3xl bg-forest px-6 py-10 sm:px-12 sm:py-14 text-white"
       >
         <div className="absolute -right-20 -bottom-20 w-72 h-72 rounded-full bg-fresh-400/15 blur-3xl animate-blob" aria-hidden="true" />
         <div className="relative grid lg:grid-cols-2 gap-8 items-center">
@@ -577,7 +472,7 @@ export function NewsletterBanner() {
             </div>
             <Link
               href="/#products-section"
-              className="h-12 px-6 rounded-xl bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white text-sm font-bold flex items-center justify-center transition-colors duration-200"
+              className="h-12 px-6 rounded-xl bg-gold hover:bg-[#e2c265] active:bg-[#b8922e] text-forest text-sm font-bold flex items-center justify-center transition-colors duration-200"
             >
               Start shopping
             </Link>

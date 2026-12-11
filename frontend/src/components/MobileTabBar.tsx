@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Crown, House, LayoutList, UserRound } from 'lucide-react';
+import { House, LayoutList, UserRound } from 'lucide-react';
+import ClubCardIcon from '@/components/ClubCardIcon';
 import { useAuth } from '@/context/AuthContext';
 
 interface Props {
@@ -13,33 +14,23 @@ interface Props {
 }
 
 /**
- * Phone navigation: a floating, rounded bar with Home, Categories, Account and Membership.
- * It is solid at the top of the page and turns into see-through glass once the page scrolls;
- * the selected entry's icon is filled with the theme green.
+ * Phone navigation: a borderless frosted-glass pill with Home, Categories, Account and Fresh House Club.
+ * Everything is neutral grey; the club card lights up gold when touched or on its page.
  */
 export default function MobileTabBar({ onCategories, categoriesOpen }: Props) {
   const pathname = usePathname() || '/';
   const { account, openAuth, modalOpen: authOpen } = useAuth();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const item =
-    'relative w-full h-full flex flex-col items-center justify-center gap-1 rounded-full text-[12px] leading-none font-semibold cursor-pointer transition-colors duration-200 active:scale-95';
-  const tone = (on: boolean) => (on ? 'text-fresh-600' : 'text-slate-500 hover:text-fresh-700');
-  const icon = (on: boolean) => `w-[22px] h-[22px] transition-[fill] duration-200 ${on ? 'fill-current' : 'fill-transparent'}`;
-  const dot = <span aria-hidden="true" className="absolute top-[11px] left-1/2 ml-[7px] w-2 h-2 rounded-full bg-brand-600 ring-2 ring-white" />;
+    'relative w-full h-full flex flex-col items-center justify-center gap-1 rounded-full text-[11px] leading-none font-semibold whitespace-nowrap cursor-pointer transition-colors duration-200 active:scale-95';
+  const tone = (on: boolean) => (on ? 'text-forest' : 'text-[#8c8c8c] hover:text-forest active:text-forest');
+  const onClub = pathname.startsWith('/membership-plans');
+  const onCategory = categoriesOpen || pathname.startsWith('/category');
+  const onAccount = authOpen || ['/account', '/login', '/register'].includes(pathname);
 
   return (
     <nav aria-label="Quick navigation" className="md:hidden fixed inset-x-0 bottom-0 z-[45] px-4 pb-[max(10px,env(safe-area-inset-bottom))] pointer-events-none">
-      <ul className={`pointer-events-auto mx-auto max-w-md h-[66px] grid grid-cols-4 items-stretch rounded-full border shadow-[2px_2px_32px_rgba(0,0,0,0.28)] px-1.5 transition-[background-color,border-color,backdrop-filter] duration-300 ${
-          scrolled ? 'bg-white/55 backdrop-blur-xl border-white/60' : 'bg-white border-white/70'
-        }`}>
+      <ul className="pointer-events-auto mx-auto max-w-md h-[66px] grid grid-cols-[1fr_1fr_1fr_1.35fr] items-stretch rounded-full bg-white/[0.72] backdrop-blur-[16px] shadow-[0_8px_32px_rgba(0,0,0,0.18)] px-1.5">
         <li>
           <Link
             href="/"
@@ -52,41 +43,30 @@ export default function MobileTabBar({ onCategories, categoriesOpen }: Props) {
             }}
             className={`${item} ${tone(pathname === '/')}`}
           >
-            <House className={icon(pathname === '/')} aria-hidden="true" />
+            <House className="w-[22px] h-[22px]" aria-hidden="true" />
             Home
           </Link>
         </li>
-
         <li>
-          <button type="button" onClick={onCategories} aria-haspopup="dialog" className={`${item} ${tone(categoriesOpen || pathname.startsWith('/category'))}`}>
-            <LayoutList className={icon(categoriesOpen || pathname.startsWith('/category'))} aria-hidden="true" />
+          <button type="button" onClick={onCategories} aria-haspopup="dialog" className={`${item} ${tone(onCategory)}`}>
+            <LayoutList className="w-[22px] h-[22px]" aria-hidden="true" />
             Categories
           </button>
         </li>
-
         <li>
-          <button
-            type="button"
-            onClick={() => openAuth()}
-            aria-haspopup="dialog"
-            aria-label={account ? `Account, signed in as ${account.name}` : 'Account, sign in or create one'}
-            className={`${item} ${tone(authOpen || ['/account', '/login', '/register'].includes(pathname))}`}
-          >
-            <UserRound className={icon(authOpen || ['/account', '/login', '/register'].includes(pathname))} aria-hidden="true" />
+          <button type="button" onClick={() => openAuth()} aria-haspopup="dialog" aria-label={account ? `Account, signed in as ${account.name}` : 'Account, sign in or create one'} className={`${item} ${tone(onAccount)}`}>
+            <UserRound className="w-[22px] h-[22px]" aria-hidden="true" />
             Account
-            {account && dot}
+            {account && <span aria-hidden="true" className="absolute top-[11px] left-1/2 ml-[7px] w-2 h-2 rounded-full bg-brand-600 ring-2 ring-white" />}
           </button>
         </li>
-
         <li>
-          <Link
-            href="/membership-plans"
-            aria-current={pathname.startsWith('/membership-plans') ? 'page' : undefined}
-            aria-label="Membership plans"
-            className={`${item} ${tone(pathname.startsWith('/membership-plans'))}`}
-          >
-            <Crown className={icon(pathname.startsWith('/membership-plans'))} aria-hidden="true" />
-            Membership
+          <Link href="/membership-plans" aria-current={onClub ? 'page' : undefined} className={`group ${item} ${tone(onClub)}`}>
+            {/* grey card by default; gold with forest details when touched or open */}
+            <span className={`group-hover:text-gold group-active:text-gold ${onClub ? 'text-gold' : ''}`}>
+              <ClubCardIcon className="w-6 h-[22px]" detail={onClub ? '#0f2e1e' : '#ffffff'} />
+            </span>
+            Fresh House Club
           </Link>
         </li>
       </ul>
