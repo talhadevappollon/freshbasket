@@ -103,7 +103,7 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2">
+            <div className={`flex items-baseline gap-2 ${product.availability === 'out_of_season' ? 'hidden' : ''}`}>
               <span className="text-2xl font-black text-slate-900 tabular-nums">PKR {product.price.toLocaleString()}</span>
               {discount && (
                 <span className="text-sm text-slate-500 line-through tabular-nums">

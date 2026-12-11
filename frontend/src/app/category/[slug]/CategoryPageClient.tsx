@@ -166,12 +166,14 @@ export default function CategoryPageClient({ slug: routeSlug, initialName }: Pro
     return { parent, children: family.filter(c => c.name.includes('/')) };
   }, [categories, fullName, groupName]);
 
-  // Cards and sidebar: the category first, then its stocked sub-categories (Chicken & Meat always shows all six)
+  // Cards and sidebar: the category first, then its stocked sub-categories A–Z. Fruits (Mangoes out of season) and
+  // Chicken & Meat (in the handover's own order) show all of theirs.
   const head = (groupName || fullName).trim();
   const familyItems = [
     ...(siblings.parent ? [{ cat: siblings.parent, label: head }] : []),
     ...siblings.children
-      .filter(c => head === 'Chicken & Meat' || c.slug === activeSlug || (c.total_products ?? c.products_count ?? 1) > 0)
+      .filter(c => head === 'Chicken & Meat' || head === 'Fruits' || c.slug === activeSlug || (c.total_products ?? c.products_count ?? 1) > 0)
+      .sort((a, b) => (head === 'Chicken & Meat' ? 0 : a.name.localeCompare(b.name)))
       .map(c => ({ cat: c, label: lastSegment(c.name) })),
   ];
   const filterLabel = SHELF_FILTERS.find(x => x.key === filter)?.label;
@@ -275,7 +277,10 @@ export default function CategoryPageClient({ slug: routeSlug, initialName }: Pro
               {/* Grid */}
               {comingSoon ? (
                 <div className="rounded-2xl border border-gold bg-ivory p-2 shadow-card">
-                  <div className="rounded-xl border border-gold px-6 py-16 text-center">
+                  <div className="relative rounded-xl border border-gold px-6 py-16 text-center">
+                    {['top-1.5 left-1.5 border-t-2 border-l-2 rounded-br-full', 'top-1.5 right-1.5 border-t-2 border-r-2 rounded-bl-full', 'bottom-1.5 left-1.5 border-b-2 border-l-2 rounded-tr-full', 'bottom-1.5 right-1.5 border-b-2 border-r-2 rounded-tl-full'].map(corner => (
+                      <span key={corner} aria-hidden="true" className={`absolute w-8 h-8 border-gold ${corner}`} />
+                    ))}
                     <p className="font-serif text-5xl md:text-6xl font-bold text-forest">Coming Soon</p>
                     <p className="mt-4 flex items-center justify-center gap-3 text-lg text-forest">
                       <Sparkle className="w-4 h-4 shrink-0 fill-gold text-gold" aria-hidden="true" />

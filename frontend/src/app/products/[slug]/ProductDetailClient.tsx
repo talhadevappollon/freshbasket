@@ -272,7 +272,7 @@ export default function ProductDetailPage() {
                   {FAQS.map((item, i) => (
                     <li key={item.q}>
                       <details>
-                        <summary className="py-3 cursor-pointer text-[15px] text-slate-500 hover:text-forest">
+                        <summary className="py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[15px] text-slate-500 hover:text-forest">
                           {i + 1}. {item.q}
                         </summary>
                         <p className="pb-3 text-sm leading-relaxed text-charcoal">{item.a}</p>
