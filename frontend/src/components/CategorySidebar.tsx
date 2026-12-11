@@ -4,23 +4,25 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Search } from 'lucide-react';
 import { Category } from '@/types';
+import { SHELF_FILTERS, ShelfFilter } from '@/lib/availability';
 
-/**
- * Category page sidebar, like the reference store: the category and each of its sub-categories as a list of
- * boxes (the current one highlighted), then a "What are you looking for?" search box.
- */
+const box = 'rounded-xl border border-gold overflow-hidden bg-ivory shadow-card';
+const boxTitle = 'px-4 py-3 text-base font-bold text-forest bg-[#f0e9d8] border-b border-gold/60';
+const row = (on: boolean, tone = 'text-charcoal') => `block w-full text-left px-4 py-2 text-[15px] cursor-pointer transition-colors hover:bg-white ${on ? `font-bold ${tone === 'text-charcoal' ? 'text-[#8a6d1f]' : tone}` : tone}`;
+
+/** Category page sidebar: the category, its sub-categories and the availability filters, then a search box. */
 export default function CategorySidebar({
-  parent,
-  subs,
+  items,
   activeSlug,
+  filter,
+  onFilter,
 }: {
-  parent?: Category;
-  subs: Category[];
+  items: { cat: Category; label: string }[];
   activeSlug: string;
+  filter: ShelfFilter;
+  onFilter: (f: ShelfFilter) => void;
 }) {
   const [q, setQ] = useState('');
-  const items = [...(parent ? [parent] : []), ...subs.filter(c => (c.total_products ?? c.products_count ?? 1) > 0)];
-  const label = (c: Category) => c.name.split('/').pop()!.trim();
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,32 +34,33 @@ export default function CategorySidebar({
   };
 
   return (
-    <aside className="hidden lg:block space-y-6" aria-label="Categories">
-      <div>
-        <h2 className="text-lg font-bold text-[#173c2a] mb-3">Categories</h2>
-        <ul className="space-y-2">
-          {items.map(c => {
-            const on = c.slug === activeSlug;
+    <aside className="hidden lg:block space-y-5" aria-label="Categories">
+      <div className={box}>
+        <h2 className={boxTitle}>Categories</h2>
+        <ul className="py-1.5">
+          {items.map(({ cat, label }) => {
+            const on = !filter && cat.slug === activeSlug;
             return (
-              <li key={c.id}>
-                <Link
-                  href={`/category/${c.slug}`}
-                  aria-current={on ? 'page' : undefined}
-                  className={`block px-4 py-3 rounded-lg text-[15px] font-semibold transition-colors ${
-                    on ? 'bg-fresh-600 text-white' : 'bg-white text-[#173c2a] hover:bg-[#f0f4ea] hover:text-fresh-700'
-                  }`}
-                >
-                  {label(c)}
+              <li key={cat.id}>
+                <Link href={`/category/${cat.slug}`} onClick={() => onFilter('')} aria-current={on ? 'page' : undefined} className={row(on)}>
+                  {label}
                 </Link>
               </li>
             );
           })}
+          {SHELF_FILTERS.map(f => (
+            <li key={f.key}>
+              <button type="button" aria-pressed={filter === f.key} onClick={() => onFilter(f.key)} className={row(filter === f.key, f.key === 'out_of_stock' ? 'text-[#9b1c1c]' : 'text-slate-500')}>
+                {f.label}
+              </button>
+            </li>
+          ))}
         </ul>
       </div>
 
-      <div>
-        <h2 className="text-lg font-bold text-[#173c2a] mb-3">Search</h2>
-        <form onSubmit={search} role="search" className="relative">
+      <div className={box}>
+        <h2 className={boxTitle}>Search</h2>
+        <form onSubmit={search} role="search" className="flex p-3">
           <label htmlFor="sidebar-search" className="sr-only">
             Search products
           </label>
@@ -67,9 +70,9 @@ export default function CategorySidebar({
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder="What are you looking for?"
-            className="w-full h-12 rounded-lg bg-white border border-slate-200 pl-4 pr-12 text-sm text-slate-900 placeholder-slate-500 outline-none focus:border-fresh-500 focus:ring-4 focus:ring-fresh-500/15"
+            className="min-w-0 flex-1 h-11 rounded-l-lg bg-white border border-[#d9cfae] px-3 text-sm outline-none focus:border-forest"
           />
-          <button type="submit" aria-label="Search" className="absolute right-1 top-1 bottom-1 w-10 rounded-md bg-fresh-600 hover:bg-fresh-700 text-white flex items-center justify-center cursor-pointer">
+          <button type="submit" aria-label="Search" className="w-11 rounded-r-lg bg-forest text-gold flex items-center justify-center cursor-pointer">
             <Search className="w-4 h-4" />
           </button>
         </form>

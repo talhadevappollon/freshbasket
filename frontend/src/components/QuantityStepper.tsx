@@ -61,22 +61,23 @@ export default function QuantityStepper({ value, onChange, min = 1, max = 99, la
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   });
 
-  const btn = size === 'lg' ? 'w-11 h-11' : 'w-9 h-9';
+  const btn = size === 'lg' ? 'w-10 h-10' : 'w-8 h-8';
+  const circle = 'rounded-full border-2 border-gold text-gold hover:bg-white/10 active:scale-90 disabled:opacity-40 flex items-center justify-center transition cursor-pointer disabled:cursor-not-allowed touch-manipulation';
   const atMin = value <= min;
   const removes = min === 0 && value <= 1;
 
   return (
-    <div className={`inline-flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-2xl p-1 shrink-0 select-none ${className}`} role="group" aria-label={label}>
+    <div className={`inline-flex items-center gap-1 bg-forest rounded-full p-1 shrink-0 select-none ${className}`} role="group" aria-label={label}>
       <button
         type="button"
         {...holdProps(-1)}
         disabled={atMin && !removes}
         aria-label={removes ? `Remove from ${label}` : `Decrease ${label}`}
-        className={`${btn} rounded-xl bg-white text-gray-700 hover:bg-brand-50 hover:text-brand-700 active:scale-90 disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-gray-700 flex items-center justify-center transition shadow-xs cursor-pointer disabled:cursor-not-allowed touch-manipulation`}
+        className={`${btn} ${circle}`}
       >
         {removes ? <Trash2 className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
       </button>
-      <output aria-live="polite" className={`${size === 'lg' ? 'w-10 text-base' : 'w-8 text-sm'} text-center font-black text-gray-900 tabular-nums`}>
+      <output aria-live="polite" className={`${size === 'lg' ? 'w-10 text-base' : 'w-8 text-sm'} text-center font-bold text-gold tabular-nums`}>
         {value}
       </output>
       <button
@@ -84,7 +85,7 @@ export default function QuantityStepper({ value, onChange, min = 1, max = 99, la
         {...holdProps(1)}
         disabled={value >= max}
         aria-label={`Increase ${label}`}
-        className={`${btn} rounded-xl bg-fresh-600 text-white hover:bg-fresh-700 active:bg-fresh-800 active:scale-90 disabled:opacity-40 disabled:hover:bg-fresh-600 flex items-center justify-center transition shadow-xs cursor-pointer disabled:cursor-not-allowed touch-manipulation`}
+        className={`${btn} ${circle}`}
       >
         <Plus className="w-4 h-4" />
       </button>

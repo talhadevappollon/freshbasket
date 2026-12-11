@@ -51,7 +51,6 @@ export default function Page({ params }: Params) {
     <CategoryPageClient
       slug={params.slug}
       initialName={cat?.name ?? ''}
-      initialDescription={cat?.description ?? ''}
     />
   );
 }

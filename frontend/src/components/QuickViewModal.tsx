@@ -127,7 +127,7 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
                 type="button"
                 onClick={handleAdd}
                 disabled={!inStock}
-                className="flex-1 h-12 min-w-0 bg-fresh-600 hover:bg-fresh-700 active:bg-fresh-800 active:scale-[0.98] disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-4 rounded-xl text-sm font-bold shadow-lg shadow-fresh-600/25 flex items-center justify-center gap-2 transition cursor-pointer"
+                className="flex-1 h-12 min-w-0 border-[1.5px] border-forest bg-forest text-ivory hover:bg-white hover:text-forest active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed px-4 rounded-full text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4 shrink-0" />
                 <span className="truncate">Add to cart</span>

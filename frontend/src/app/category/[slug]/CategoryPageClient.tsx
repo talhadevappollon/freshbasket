@@ -11,13 +11,13 @@ import CheckoutModal from '@/components/CheckoutModal';
 import OrderSuccessModal from '@/components/OrderSuccessModal';
 import ScrollUI from '@/components/ScrollUI';
 import SubCategoryTiles from '@/components/SubCategoryTiles';
-import Reveal from '@/components/Reveal';
+import Breadcrumb from '@/components/Breadcrumb';
 import CategorySidebar from '@/components/CategorySidebar';
 import { fetchCategories, fetchProducts } from '@/lib/api';
-import { resolveCategory } from '@/data/aisles';
-import { FEATURED_AISLES } from '@/data/aisles';
+import { FEATURED_AISLES, isComingSoon, resolveCategory } from '@/data/aisles';
 import { Category, Product } from '@/types';
-import { ChevronRight, ArrowDown, SearchX, Truck, ShieldCheck, Banknote, ArrowRight } from 'lucide-react';
+import { SHELF_FILTERS, ShelfFilter } from '@/lib/availability';
+import { ArrowDown, SearchX, Sparkle } from 'lucide-react';
 
 const PAGE_SIZE = 12; // products revealed per step
 const FETCH_SIZE = 100; // products fetched per request (the API's maximum)
@@ -28,7 +28,6 @@ const SHELL_SLUG = '_';
 interface Props {
   slug: string;
   initialName: string;
-  initialDescription: string;
 }
 
 const lastSegment = (name: string) => name.split('/').pop()!.trim();
@@ -56,14 +55,15 @@ function SkeletonCard() {
   );
 }
 
-export default function CategoryPageClient({ slug: routeSlug, initialName, initialDescription }: Props) {
+export default function CategoryPageClient({ slug: routeSlug, initialName }: Props) {
   // Pre-built pages know their slug; the shell reads it from the address bar once mounted
   const [slug, setSlug] = useState(routeSlug === SHELL_SLUG ? '' : routeSlug);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoaded, setCategoriesLoaded] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState(0);
-  const [sortBy, setSortBy] = useState('featured');
+  const [sortBy, setSortBy] = useState('best_selling');
+  const [filter, setFilter] = useState<ShelfFilter>('');
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [fetchedPages, setFetchedPages] = useState(1);
@@ -75,6 +75,7 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
   // same category differently (beverages): resolve by slug first, then by category name.
   const current = categoriesLoaded ? resolveCategory(categories, slug) : undefined;
   const activeSlug = current?.slug ?? slug;
+  const comingSoon = !!current && isComingSoon(current.name);
 
   useEffect(() => {
     if (routeSlug !== SHELL_SLUG) return;
@@ -91,13 +92,13 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
 
   useEffect(() => {
     if (!slug || !categoriesLoaded) return;
-    if (!current) {
-      setIsLoading(false); // unknown category: the "aisle not found" state is shown instead
+    if (!current || comingSoon) {
+      setIsLoading(false); // unknown or upcoming category: nothing to fetch
       return;
     }
     let cancelled = false;
     setIsLoading(true);
-    fetchProducts({ category: activeSlug, sort: sortBy, per_page: FETCH_SIZE }).then(res => {
+    fetchProducts({ category: activeSlug, sort: sortBy, availability: filter, per_page: FETCH_SIZE }).then(res => {
       if (cancelled) return;
       setProducts(res.data);
       setTotal(res.total);
@@ -108,7 +109,12 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
     return () => {
       cancelled = true;
     };
-  }, [slug, activeSlug, current, categoriesLoaded, sortBy]);
+  }, [slug, activeSlug, current, comingSoon, categoriesLoaded, sortBy, filter]);
+
+  // another category starts unfiltered
+  useEffect(() => {
+    setFilter('');
+  }, [slug]);
 
   const shown = products.slice(0, visible);
   const hasMoreOnServer = products.length < total;
@@ -124,7 +130,7 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
     if (!hasMoreOnServer || !current) return;
     setIsLoadingMore(true);
     const next = fetchedPages + 1;
-    const res = await fetchProducts({ category: activeSlug, sort: sortBy, per_page: FETCH_SIZE, page: next });
+    const res = await fetchProducts({ category: activeSlug, sort: sortBy, availability: filter, per_page: FETCH_SIZE, page: next });
     setProducts(prev => {
       const seen = new Set(prev.map(p => p.id));
       return [...prev, ...res.data.filter(p => !seen.has(p.id))];
@@ -132,7 +138,7 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
     setFetchedPages(next);
     setVisible(v => v + PAGE_SIZE);
     setIsLoadingMore(false);
-  }, [isLoadingMore, visible, products.length, hasMoreOnServer, current, fetchedPages, activeSlug, sortBy]);
+  }, [isLoadingMore, visible, products.length, hasMoreOnServer, current, fetchedPages, activeSlug, sortBy, filter]);
 
   // Changing the sort starts again from the top of the list
   useEffect(() => {
@@ -151,7 +157,6 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
   const fullName = current?.name || initialName || humanize(slug);
   const title = lastSegment(fullName);
   const groupName = fullName.includes('/') ? fullName.split('/')[0].trim() : '';
-  const description = current?.description || initialDescription;
 
   // Sibling categories (same first segment) become quick filters between category pages
   const siblings = useMemo(() => {
@@ -160,6 +165,21 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
     const parent = family.find(c => !c.name.includes('/'));
     return { parent, children: family.filter(c => c.name.includes('/')) };
   }, [categories, fullName, groupName]);
+
+  // Cards and sidebar: the category first, then its stocked sub-categories (Chicken & Meat always shows all six)
+  const head = (groupName || fullName).trim();
+  const familyItems = [
+    ...(siblings.parent ? [{ cat: siblings.parent, label: head }] : []),
+    ...siblings.children
+      .filter(c => head === 'Chicken & Meat' || c.slug === activeSlug || (c.total_products ?? c.products_count ?? 1) > 0)
+      .map(c => ({ cat: c, label: lastSegment(c.name) })),
+  ];
+  const filterLabel = SHELF_FILTERS.find(x => x.key === filter)?.label;
+  const trail = [
+    { label: head || title, href: siblings.parent ? `/category/${siblings.parent.slug}` : undefined },
+    ...(groupName ? [{ label: title }] : []),
+    ...(filterLabel ? [{ label: filterLabel }] : []),
+  ];
 
   const otherAisles = FEATURED_AISLES.filter(a => a.slug !== slug && a.slug !== activeSlug).slice(0, 4);
 
@@ -215,106 +235,56 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
 
       <main id="main-content" className="flex-1 pb-20 sm:pb-8">
         <div className="max-w-[1200px] mx-auto px-4 pt-5">
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="hidden md:flex items-center flex-wrap gap-1 text-sm text-slate-500 mb-4">
-            <Link href="/" className="hover:text-fresh-700 transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="w-4 h-4 text-slate-300" />
-            {groupName && siblings.parent ? (
-              <>
-                <Link href={`/category/${siblings.parent.slug}`} className="hover:text-fresh-700 transition-colors">
-                  {groupName}
-                </Link>
-                <ChevronRight className="w-4 h-4 text-slate-300" />
-              </>
-            ) : (
-              <>
-                <span>Categories</span>
-                <ChevronRight className="w-4 h-4 text-slate-300" />
-              </>
-            )}
-            <span aria-current="page" className="font-semibold text-slate-900">
-              {title}
-            </span>
-          </nav>
-
-          {/* Phone heading: "Vegetables (58) results found", like the reference store */}
-          <h1 className="md:hidden text-[1.375rem] leading-tight font-bold tracking-tight text-fresh-800 break-words">
-            {title}
-            {!isLoading && total > 0 && <span className="ml-2 text-[1.05rem] font-medium text-slate-500">({total}) results found</span>}
-          </h1>
-
-          {/* Category banner */}
-          <section
-            data-surface="dark"
-            className="max-md:hidden relative overflow-hidden rounded-3xl bg-gradient-to-br from-fresh-950 via-fresh-900 to-[#173216] text-white p-6 sm:p-10 animate-fade-in-up"
-          >
-            <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-fresh-400/15 blur-3xl animate-blob" aria-hidden="true" />
-            <div className="absolute right-6 bottom-0 text-[9rem] leading-none opacity-[0.07] select-none font-black tracking-tighter hidden sm:block" aria-hidden="true">
-              {title.charAt(0)}
-            </div>
-
-            <div className="relative max-w-2xl">
-              <p role="heading" aria-level={1} className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">{title}</p>
-              <p className="mt-3 text-sm sm:text-base text-emerald-100/85 leading-relaxed">
-                {description ||
-                  `Freshly stocked ${title.toLowerCase()} delivered across Karachi in as little as 2 hours, with Cash on Delivery.`}
-              </p>
-              <div className="mt-4 sm:mt-5 hidden sm:flex flex-wrap gap-2 text-sm font-medium">
-                <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/10 border border-white/15">
-                  <Truck className="w-4 h-4 text-emerald-300" /> 2-hour express slots
-                </span>
-                <span className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/10 border border-white/15">
-                  <Banknote className="w-4 h-4 text-emerald-300" /> Cash on delivery
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/10 border border-white/15">
-                  <ShieldCheck className="w-4 h-4 text-emerald-300" /> Quality checked
-                </span>
-              </div>
-            </div>
-          </section>
-
-          {/* Sub-categories as picture tiles */}
-          <div className="lg:hidden">
-            <SubCategoryTiles categories={categories} activeSlug={activeSlug} />
-          </div>
+          <Breadcrumb trail={trail} className="mb-4" />
 
           {/* Sidebar (categories + search) and the products, like the reference store */}
-          <div className="mt-4 md:mt-8 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:items-start">
-            <CategorySidebar parent={siblings.parent} subs={siblings.children} activeSlug={activeSlug} />
+          <div className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-7 lg:items-start">
+            <CategorySidebar items={familyItems} activeSlug={activeSlug} filter={filter} onFilter={setFilter} />
 
             <div>
-              {/* "Pantry (765) results found" and the sort menu */}
-              <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200">
-                <h2 className="max-md:sr-only text-2xl font-bold text-[#173c2a]" aria-live="polite">
+              {/* "Fruits 34 results found" and the sort menu */}
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-bold text-forest break-words" aria-live="polite">
                   {title}{' '}
-                  <span className="text-base font-medium text-slate-500">{isLoading ? '' : `(${total}) results found`}</span>
-                </h2>
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <label htmlFor="category-sort" className="sr-only sm:not-sr-only text-sm font-semibold text-slate-600 whitespace-nowrap">
-                    Sort by
-                  </label>
-                  <select
-                    id="category-sort"
-                    value={sortBy}
-                    onChange={e => setSortBy(e.target.value)}
-                    className="h-11 sm:h-10 flex-1 min-w-0 sm:flex-none bg-white border border-slate-200 hover:border-fresh-400 text-sm font-semibold text-slate-800 rounded-xl px-3 focus:outline-none focus:border-fresh-500 focus:ring-4 focus:ring-fresh-500/15 cursor-pointer transition"
-                  >
-                    <option value="featured">Featured</option>
-                    <option value="best_selling">Best Selling</option>
-                    <option value="name_asc">Alphabetically, A-Z</option>
-                    <option value="name_desc">Alphabetically, Z-A</option>
-                    <option value="price_asc">Price, low to high</option>
-                    <option value="price_desc">Price, high to low</option>
-                    <option value="latest">Date, new to old</option>
-                    <option value="oldest">Date, old to new</option>
-                  </select>
-                </div>
+                  {!isLoading && (!comingSoon || total > 0) && <span className="text-base font-medium text-slate-500">{total} results found</span>}
+                </h1>
+                <label htmlFor="category-sort" className="sr-only">
+                  Sort by
+                </label>
+                <select
+                  id="category-sort"
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value)}
+                  className="h-10 w-full sm:w-52 bg-white border border-gold/60 text-sm font-medium text-charcoal rounded-lg px-3 cursor-pointer"
+                >
+                  <option value="featured">Featured</option>
+                  <option value="best_selling">Best Selling</option>
+                  <option value="name_asc">Alphabetically, A-Z</option>
+                  <option value="name_desc">Alphabetically, Z-A</option>
+                  <option value="price_asc">Price, low to high</option>
+                  <option value="price_desc">Price, high to low</option>
+                  <option value="latest">Date, new to old</option>
+                  <option value="oldest">Date, old to new</option>
+                </select>
+              </div>
+
+              <div className="mb-5">
+                <SubCategoryTiles items={familyItems} activeSlug={activeSlug} filter={filter} onFilter={setFilter} />
               </div>
 
               {/* Grid */}
-              {isLoading ? (
+              {comingSoon ? (
+                <div className="rounded-2xl border border-gold bg-ivory p-2 shadow-card">
+                  <div className="rounded-xl border border-gold px-6 py-16 text-center">
+                    <p className="font-serif text-5xl md:text-6xl font-bold text-forest">Coming Soon</p>
+                    <p className="mt-4 flex items-center justify-center gap-3 text-lg text-forest">
+                      <Sparkle className="w-4 h-4 shrink-0 fill-gold text-gold" aria-hidden="true" />
+                      Fresh {head} products are launching soon in Karachi.
+                      <Sparkle className="w-4 h-4 shrink-0 fill-gold text-gold" aria-hidden="true" />
+                    </p>
+                  </div>
+                </div>
+              ) : isLoading ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-6">
                   {Array.from({ length: 8 }).map((_, i) => (
                     <SkeletonCard key={i} />
@@ -353,9 +323,11 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
                   <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
                     <SearchX className="w-7 h-7" />
                   </div>
-                  <h2 className="mt-4 text-lg font-black text-slate-900">Nothing in {title} right now</h2>
+                  <h2 className="mt-4 text-lg font-black text-slate-900">
+                    {filterLabel ? `Nothing in ${title} is ${filterLabel.toLowerCase()}` : `Nothing in ${title} right now`}
+                  </h2>
                   <p className="mt-1 text-sm text-slate-600 max-w-md mx-auto">
-                    This category is being restocked. Browse the whole store or jump to one of our busiest categories.
+                    {filterLabel ? 'Pick a category card above to see everything again.' : 'This category is being restocked. Browse the whole store or jump to one of our busiest categories.'}
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
                     <Link
@@ -379,30 +351,6 @@ export default function CategoryPageClient({ slug: routeSlug, initialName, initi
             </div>
           </div>
 
-          {/* Other aisles */}
-          <Reveal className="mt-14">
-            <h2 className="text-xl font-black text-slate-900 mb-4">Keep exploring</h2>
-            <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {otherAisles.map(a => (
-                <li key={a.slug}>
-                  <Link
-                    href={`/category/${a.slug}`}
-                    className="group flex flex-col h-full p-5 rounded-2xl bg-white border border-slate-200 hover:border-fresh-400 hover:shadow-card-hover transition-all duration-300 ease-out-expo hover:-translate-y-1"
-                  >
-                    <span className="text-3xl" aria-hidden="true">
-                      {a.emoji}
-                    </span>
-                    <span className="mt-3 text-base font-bold text-slate-900 group-hover:text-fresh-700 transition-colors">{a.name}</span>
-                    <span className="mt-1 text-sm text-slate-600 leading-snug">{a.blurb}</span>
-                    <span className="mt-auto pt-4 inline-flex items-center gap-1 text-sm font-semibold text-fresh-700">
-                      Shop category
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
         </div>
       </main>
 
