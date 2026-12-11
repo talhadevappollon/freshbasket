@@ -6,25 +6,14 @@ import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import QuantityStepper from '@/components/QuantityStepper';
 import AddedToast from '@/components/AddedToast';
-import { X, Trash2, ShoppingBag, Truck, ArrowRight, Banknote } from 'lucide-react';
+import ClubCardIcon from '@/components/ClubCardIcon';
+import FreeShippingBar from '@/components/FreeShippingBar';
+import { X, ShoppingCart, ArrowRight, Crown } from 'lucide-react';
 import { maxOrderQuantity } from '@/lib/availability';
 
 export default function CartDrawer() {
-  const {
-    items,
-    isCartOpen,
-    setIsCartOpen,
-    updateQuantity,
-    removeFromCart,
-    clearCart,
-    subtotal,
-    deliveryFee,
-    total,
-    amountUntilFreeDelivery,
-    freeDeliveryThreshold,
-    setIsCheckoutOpen,
-  } = useCart();
-
+  const { items, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, totalItems, subtotal, setIsCheckoutOpen } = useCart();
+  const close = () => setIsCartOpen(false);
 
   // Escape closes the dialog; the page behind stays put while it is open
   useEffect(() => {
@@ -44,189 +33,133 @@ export default function CartDrawer() {
   // The add-to-basket toast lives here so every page that mounts the drawer gets it
   if (!isCartOpen) return <AddedToast />;
 
-  const percentFree = Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100));
-
   return (
-    <div className="fixed inset-0 z-[70] overflow-hidden" role="dialog" aria-modal="true" aria-label="Your grocery basket">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-        onClick={() => setIsCartOpen(false)}
-      />
+    <div className="fixed inset-0 z-[70] overflow-hidden" role="dialog" aria-modal="true" aria-label="Cart">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={close} />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between animate-slide-in-right">
-          {/* Header */}
-          <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-fresh-600 text-white flex items-center justify-center font-bold">
-                <ShoppingBag className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-900 text-base leading-tight">Your Grocery Basket</h3>
-                <span className="text-xs text-gray-400 font-medium">{items.length} {items.length === 1 ? "item" : "items"} selected</span>
-              </div>
-            </div>
+        <div className="w-screen max-w-md bg-ivory shadow-2xl flex flex-col animate-slide-in-right">
+          <div className="px-5 py-4 flex items-center justify-between border-b border-gold/40">
+            <h2 className="flex items-center gap-2.5 text-xl font-bold text-forest">
+              Cart
+              <span className="h-6 px-2.5 rounded-full bg-gold text-forest text-xs font-bold flex items-center">
+                {totalItems} {totalItems === 1 ? 'item' : 'items'}
+              </span>
+            </h2>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close cart"
+              className="w-11 h-11 rounded-full border border-gold/60 bg-white text-forest hover:border-gold flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
-            <div className="flex items-center space-x-2">
-              {items.length > 0 && (
-                <button
-                  onClick={clearCart}
-                  aria-label="Clear basket"
-                  className="w-11 h-11 rounded-full flex items-center justify-center text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                  title="Clear entire cart"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-              <button
-                onClick={() => setIsCartOpen(false)}
-                aria-label="Close basket"
-                className="w-11 h-11 rounded-full bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
+          {items.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
+              <ShoppingCart className="w-10 h-10 text-gold mb-3" aria-hidden="true" />
+              <p className="text-forest font-bold">Your cart is empty</p>
+              <p className="text-sm text-slate-500 mt-1 mb-5">Add some fresh fruits, vegetables or dry fruits.</p>
+              <button type="button" onClick={close} className="h-11 px-6 rounded-full bg-forest text-ivory text-sm font-bold cursor-pointer">
+                Start shopping
               </button>
             </div>
-          </div>
-
-          {/* Free Delivery Meter */}
-          <div className="bg-emerald-50/70 p-4 border-b border-emerald-100/60">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-bold text-emerald-900 flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-fresh-600" />
-                {amountUntilFreeDelivery === 0
-                  ? 'You qualified for FREE Karachi Express Delivery!'
-                  : `Add PKR ${amountUntilFreeDelivery.toLocaleString()} more for FREE Delivery`}
-              </span>
-              <span className="font-bold text-emerald-700">{percentFree}%</span>
-            </div>
-            <div className="w-full bg-emerald-200/50 h-2 rounded-full overflow-hidden">
-              <div
-                className="bg-fresh-600 h-full rounded-full transition-all duration-300"
-                style={{ width: `${percentFree}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Items List */}
-          <div className="flex-1 overflow-y-auto p-5 divide-y divide-gray-100">
-            {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-16">
-                <div className="w-16 h-16 rounded-3xl bg-gray-100 text-gray-400 flex items-center justify-center mb-4">
-                  <ShoppingBag className="w-8 h-8" />
-                </div>
-                <h4 className="text-gray-900 font-bold text-base">Your basket is empty</h4>
-                <p className="text-gray-400 text-xs max-w-xs mt-1 mb-6">
-                  Explore our farm fresh fruits, organic vegetables, and imported pantry items.
-                </p>
-                <button
-                  onClick={() => setIsCartOpen(false)}
-                  className="h-11 bg-fresh-600 hover:bg-fresh-700 active:bg-fresh-800 text-white px-6 rounded-xl text-sm font-bold transition shadow-md shadow-fresh-600/20 cursor-pointer"
-                >
-                  Start Shopping Now
-                </button>
+          ) : (
+            <>
+              <div className="px-5 pt-4">
+                <FreeShippingBar />
               </div>
-            ) : (
-              items.map(item => {
-                const itemKey = item.variant ? `${item.product.id}-${item.variant.id}` : `${item.product.id}`;
-                const itemPrice = item.variant?.price ?? item.product.price;
-                return (
-                  <div key={itemKey} className="py-4 flex items-center justify-between gap-3">
-                    <Link
-                      href={`/products/${item.product.slug}`}
-                      onClick={() => setIsCartOpen(false)}
-                      className="shrink-0"
-                    >
-                      <img
-                        src={item.variant?.image || item.product.primary_image || PLACEHOLDER_IMG}
-                        alt={item.product.name}
-                        className="w-14 h-14 object-contain rounded-xl border border-gray-100 p-1 hover:scale-105 transition"
-                      />
-                    </Link>
 
-                    <div className="flex-1 min-w-0">
-                      <Link
-                        href={`/products/${item.product.slug}`}
-                        onClick={() => setIsCartOpen(false)}
-                        className="text-sm font-bold text-gray-900 truncate block hover:text-fresh-600 transition"
-                      >
-                        {item.product.name}
+              <div className="flex-1 overflow-y-auto px-5 py-3">
+                <ul className="divide-y divide-gold/30">
+                  {items.map(item => (
+                    <li key={`${item.product.id}-${item.variant?.id ?? 0}`} className="py-3.5 flex gap-3">
+                      <Link href={`/products/${item.product.slug}`} onClick={close} className="shrink-0">
+                        <img
+                          src={item.variant?.image || item.product.primary_image || PLACEHOLDER_IMG}
+                          alt={item.product.name}
+                          className="w-16 h-16 object-contain rounded-xl bg-white border border-gold/40 p-1"
+                        />
                       </Link>
-                      {item.variant && (
-                        <span className="inline-block px-1.5 py-0.5 mt-0.5 rounded bg-fresh-50 text-fresh-800 text-[10px] font-bold border border-fresh-200">
-                          {item.variant.title}
-                        </span>
-                      )}
-                      <p className="text-[11px] text-gray-400">{item.variant?.unit || item.product.unit || '1 unit'}</p>
-                      <p className="text-xs font-bold text-emerald-800 mt-0.5">
-                        PKR {itemPrice.toLocaleString()}
-                      </p>
-                    </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start gap-2">
+                          <div className="flex-1 min-w-0">
+                            <Link href={`/products/${item.product.slug}`} onClick={close} className="block truncate text-sm font-semibold text-charcoal hover:text-forest">
+                              {item.product.name}
+                            </Link>
+                            <p className="text-xs text-slate-500">{item.variant?.title || item.product.unit || '1 unit'}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(item.product.id, item.variant?.id)}
+                            aria-label={`Remove ${item.product.name}`}
+                            className="w-8 h-8 -mt-1 -mr-1 rounded-full text-slate-500 hover:text-brand-700 hover:bg-white flex items-center justify-center cursor-pointer"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <QuantityStepper
+                            value={item.quantity}
+                            max={maxOrderQuantity(item.product)}
+                            label={item.product.name}
+                            onChange={q => updateQuantity(item.product.id, q, item.variant?.id)}
+                          />
+                          <span className="text-sm font-bold text-forest tabular-nums">
+                            PKR {((item.variant?.price ?? item.product.price) * item.quantity).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
 
-                    <QuantityStepper
-                      value={item.quantity}
-                      min={0}
-                      max={maxOrderQuantity(item.product)}
-                      label={item.product.name}
-                      onChange={q => updateQuantity(item.product.id, q, item.variant?.id)}
-                    />
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* Footer Checkout Summary */}
-          {items.length > 0 && (
-            <div className="p-5 border-t border-gray-100 bg-gray-50/80 space-y-4">
-              <div className="space-y-1.5 text-xs text-gray-600">
-                <div className="flex justify-between">
-                  <span>Subtotal:</span>
-                  <span className="font-bold text-gray-900">PKR {subtotal.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Karachi Delivery Fee:</span>
-                  <span className="font-bold text-gray-900">
-                    {deliveryFee === 0 ? (
-                      <span className="text-fresh-600 font-bold uppercase">Free</span>
-                    ) : (
-                      `PKR ${deliveryFee}`
-                    )}
+                <div className="mt-3 rounded-2xl bg-forest border border-gold p-4 flex items-start gap-3">
+                  <span className="relative w-11 h-11 shrink-0 rounded-full bg-ivory text-forest flex items-center justify-center">
+                    <Crown className="absolute -top-2.5 w-4 h-4 text-gold fill-gold" aria-hidden="true" />
+                    <ClubCardIcon className="w-7 h-7" detail="#d4af37" />
                   </span>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-gray-200 text-sm font-black text-gray-900">
-                  <span>Total (Cash on Delivery):</span>
-                  <span className="text-emerald-800">PKR {total.toLocaleString()}</span>
+                  <div className="min-w-0">
+                    <p className="text-gold font-bold text-sm">Fresh House Club</p>
+                    <p className="text-ivory text-sm">Join our Monthly Membership!</p>
+                    <p className="text-ivory/80 text-xs mt-0.5">Get weekly baskets of fresh fruits, vegetables &amp; dry fruits delivered right to your door.</p>
+                    <Link
+                      href="/membership-plans"
+                      onClick={close}
+                      className="mt-2 inline-flex items-center gap-1.5 h-8 px-4 rounded-full bg-gold text-forest text-xs font-bold hover:brightness-105"
+                    >
+                      Join now <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </div>
 
-              {/* Cash On Delivery Notification */}
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center space-x-2 text-[11px] text-amber-900 font-medium">
-                <Banknote className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Zero prepayment needed &bull; Pay cash at doorstep</span>
-              </div>
-
-              <div className="space-y-2">
+              <div className="px-5 py-4 border-t border-gold/40 bg-white">
+                <div className="flex justify-between text-base font-bold text-forest">
+                  <span>Subtotal</span>
+                  <span className="tabular-nums">PKR {subtotal.toLocaleString()}</span>
+                </div>
                 <button
+                  type="button"
                   onClick={() => {
-                    setIsCartOpen(false);
+                    close();
                     setIsCheckoutOpen(true);
                   }}
-                  className="w-full h-12 bg-fresh-600 hover:bg-fresh-700 active:bg-fresh-800 active:scale-[0.99] text-white px-4 rounded-2xl font-bold text-sm shadow-xl shadow-fresh-600/30 flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="mt-3 w-full h-12 rounded-full border-[1.5px] border-forest bg-forest text-ivory hover:bg-white hover:text-forest text-[15px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Proceed to COD Checkout</span>
-                  <ArrowRight className="w-4 h-4" />
+                  Checkout <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
-
                 <Link
                   href="/cart"
-                  onClick={() => setIsCartOpen(false)}
-                  className="w-full h-11 bg-white hover:bg-gray-100 active:bg-gray-200 text-gray-700 border border-gray-200 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 transition-colors"
+                  onClick={close}
+                  className="mt-2 w-full h-11 rounded-full border border-gold bg-ivory text-forest text-sm font-bold flex items-center justify-center hover:bg-[#f0e9d8]"
                 >
-                  <span>View Full Cart Page & Details</span>
+                  View Cart
                 </Link>
+                <p className="mt-2.5 text-center text-xs text-slate-500">Secure checkout · Fresh delivery across Karachi</p>
               </div>
-            </div>
+            </>
           )}
         </div>
       </div>
