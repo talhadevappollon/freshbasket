@@ -83,7 +83,7 @@ function StoreBadge({ small, big, logo }: { small: string; big: string; logo: Re
         {logo}
       </svg>
       <span className="flex flex-col">
-        <span className="text-[10px] leading-none uppercase tracking-wide">{small}</span>
+        <span className="text-[11px] leading-none uppercase tracking-wide">{small}</span>
         <span className="text-base font-semibold leading-tight">{big}</span>
       </span>
     </span>
@@ -173,7 +173,7 @@ export default function Footer() {
                 <span className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-gold text-forest text-sm font-bold whitespace-nowrap">
                   <Phone className="w-3.5 h-3.5" aria-hidden="true" /> 0339-99-FRESH
                 </span>
-                <span className="block mt-1 text-[10px] font-semibold uppercase tracking-wide text-charcoal">Memorable brand number</span>
+                <span className="block mt-1 text-[11px] font-semibold uppercase tracking-wide text-charcoal">Memorable brand number</span>
               </span>
             </a>
           </div>

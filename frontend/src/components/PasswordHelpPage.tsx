@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import CheckoutModal from '@/components/CheckoutModal';
 import OrderSuccessModal from '@/components/OrderSuccessModal';
+import Breadcrumb from '@/components/Breadcrumb';
 import { useAuth } from '@/context/AuthContext';
 import { AccountError, requestPasswordReset, resetPassword, setToken } from '@/lib/account';
 import { fetchCategories } from '@/lib/api';
@@ -127,6 +128,7 @@ export default function PasswordHelpPage({ mode }: { mode: 'forgot' | 'reset' })
       <Header categories={categories} />
 
       <main id="main-content" className="flex-1 w-full max-w-md mx-auto px-4 py-5 sm:py-10 pb-28 sm:pb-10">
+        <Breadcrumb className="mb-3" trail={[{ label: 'Account', href: '/login' }, { label: mode === 'forgot' ? 'Forgot password' : 'Reset password' }]} />
         <Link href="/login" className="mb-3 -ml-1 h-10 px-1 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-fresh-800">
           <ArrowLeft className="w-4 h-4" /> Back to sign in
         </Link>

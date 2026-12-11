@@ -41,7 +41,7 @@ const config: Config = {
         gold: '#d4af37',
         ivory: '#f7f3ea',
         charcoal: '#121212',
-        slate: { 50: '#f7f3ea' }, // every page surface is warm ivory
+        slate: { 50: '#f7f3ea', 900: '#0f2e1e' }, // ivory page surface, forest headings
         fresh: FRESH_SCALE,
         // `brand` is the accent red (600 is the exact logo red): sale badges, basket count, key highlights.
         brand: BRAND_SCALE,

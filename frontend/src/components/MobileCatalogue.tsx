@@ -34,7 +34,7 @@ function CategoryGrid() {
               decoding="async"
               className="w-9 h-9 object-contain transition-transform duration-200 group-active:scale-110"
             />
-            <span className="block text-[11.5px] max-[359px]:text-[10.5px] leading-[1.2] font-semibold text-slate-800 group-active:text-fresh-800">{name}</span>
+            <span className="block text-[11.5px] max-[359px]:text-[11px] leading-[1.2] font-semibold text-slate-800 group-active:text-fresh-800">{name}</span>
           </Link>
         </li>
       ))}

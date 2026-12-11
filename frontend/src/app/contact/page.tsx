@@ -107,7 +107,7 @@ export default function ContactPage() {
         href={DIRECTIONS}
         target="_blank"
         rel="noreferrer"
-        className="group block mx-auto max-w-xs rounded-2xl bg-white p-7 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-2xl focus-visible:-translate-y-2 focus-visible:shadow-2xl"
+        className="group block mx-auto max-w-xs rounded-2xl bg-white p-7 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-2xl hover:ring-1 hover:ring-gold focus-visible:ring-1 focus-visible:ring-gold focus-visible:-translate-y-2 focus-visible:shadow-2xl"
       >
         <MapPin className="w-14 h-14 mx-auto text-gold" strokeWidth={1.4} aria-hidden="true" />
         <h2 className="mt-3 text-xl font-bold text-forest">DHA Branch</h2>
@@ -115,7 +115,7 @@ export default function ContactPage() {
         <span className="mt-3 inline-block text-sm font-bold text-forest uppercase tracking-wide group-hover:underline underline-offset-4">Get directions</span>
       </a>
 
-      <div className="mt-8 mb-6 grid md:grid-cols-2 gap-6 items-start">
+      <div className="mt-8 mb-6 grid md:grid-cols-[1fr_1px_1fr] gap-6 items-start">
         <section className={card} aria-labelledby="feedback-title">
           <h2 id="feedback-title" className="mb-4 text-xl font-bold text-forest">
             We&apos;re all ears for your feedback!
@@ -167,6 +167,8 @@ export default function ContactPage() {
             </form>
           )}
         </section>
+
+        <div aria-hidden="true" className="hidden md:block self-stretch my-4 bg-gold/50" />
 
         <section className={card} aria-labelledby="vendor-title">
           <h2 id="vendor-title" className="mb-4 text-xl font-bold text-forest">
