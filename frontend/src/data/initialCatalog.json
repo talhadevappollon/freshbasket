@@ -473,6 +473,48 @@
       "slug": "pantry-cereals-granola",
       "description": "",
       "image": ""
+    },
+    {
+      "name": "Chicken & Meat",
+      "slug": "chicken-and-meat",
+      "description": "",
+      "image": ""
+    },
+    {
+      "name": "Chicken & Meat/Fresh Chicken",
+      "slug": "fresh-chicken",
+      "description": "",
+      "image": ""
+    },
+    {
+      "name": "Chicken & Meat/Fresh Beef",
+      "slug": "fresh-beef",
+      "description": "",
+      "image": ""
+    },
+    {
+      "name": "Chicken & Meat/Fresh Veal",
+      "slug": "fresh-veal",
+      "description": "",
+      "image": ""
+    },
+    {
+      "name": "Chicken & Meat/Fresh Mutton",
+      "slug": "fresh-mutton",
+      "description": "",
+      "image": ""
+    },
+    {
+      "name": "Chicken & Meat/Frozen Meat & Seafood",
+      "slug": "frozen-meat-seafood",
+      "description": "",
+      "image": ""
+    },
+    {
+      "name": "Chicken & Meat/Offals",
+      "slug": "offals",
+      "description": "",
+      "image": ""
     }
   ],
   "products": [
@@ -18253,8 +18295,184 @@
       "images": [
         "https://cdn.shopify.com/s/files/1/0742/6591/9805/files/cinnamon_7e622670-212a-45c4-b143-8a7008e893ff.jpg?v=1768471539"
       ]
+    },
+    {
+      "external_id": 880001,
+      "name": "Chicken Boneless Breast (1-Kg)",
+      "slug": "chicken-boneless-breast-1-kg",
+      "sku": "FH-CM-001",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Chicken",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Chicken"
+      ],
+      "price": 850,
+      "compare_at_price": null,
+      "unit": "1 kg",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/boneless-breast.jpg",
+      "images": [
+        "/home/chicken/boneless-breast.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880002,
+      "name": "Chicken Curry Cut (Large - 1-Kg)",
+      "slug": "chicken-curry-cut-large-1-kg",
+      "sku": "FH-CM-002",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Chicken",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Chicken"
+      ],
+      "price": 620,
+      "compare_at_price": null,
+      "unit": "1 kg",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/curry-cut.jpg",
+      "images": [
+        "/home/chicken/curry-cut.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880003,
+      "name": "Chicken Drumsticks (500g)",
+      "slug": "chicken-drumsticks-500g",
+      "sku": "FH-CM-003",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Chicken",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Chicken"
+      ],
+      "price": 450,
+      "compare_at_price": null,
+      "unit": "500 g",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/drumsticks.jpg",
+      "images": [
+        "/home/chicken/drumsticks.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880004,
+      "name": "Chicken Keema / Mince (500g)",
+      "slug": "chicken-keema-mince-500g",
+      "sku": "FH-CM-004",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Chicken",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Chicken"
+      ],
+      "price": 490,
+      "compare_at_price": null,
+      "unit": "500 g",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/mince.jpg",
+      "images": [
+        "/home/chicken/mince.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880005,
+      "name": "Premium Beef Boneless (1-Kg)",
+      "slug": "premium-beef-boneless-1-kg",
+      "sku": "FH-CM-005",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Beef",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Beef"
+      ],
+      "price": 950,
+      "compare_at_price": null,
+      "unit": "1 kg",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/beef-boneless.jpg",
+      "images": [
+        "/home/chicken/beef-boneless.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880006,
+      "name": "Mutton Curry Cut (1-Kg)",
+      "slug": "mutton-curry-cut-1-kg",
+      "sku": "FH-CM-006",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Mutton",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Mutton"
+      ],
+      "price": 1850,
+      "compare_at_price": null,
+      "unit": "1 kg",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/mutton-curry-cut.jpg",
+      "images": [
+        "/home/chicken/mutton-curry-cut.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880007,
+      "name": "Chicken Wings (500g)",
+      "slug": "chicken-wings-500g",
+      "sku": "FH-CM-007",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Chicken",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Chicken"
+      ],
+      "price": 380,
+      "compare_at_price": null,
+      "unit": "500 g",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/wings.jpg",
+      "images": [
+        "/home/chicken/wings.jpg"
+      ],
+      "description": ""
+    },
+    {
+      "external_id": 880008,
+      "name": "Whole Chicken with Skin (1.2-Kg)",
+      "slug": "whole-chicken-with-skin-12-kg",
+      "sku": "FH-CM-008",
+      "barcode": "",
+      "brand": "Fresh House",
+      "category_name": "Chicken & Meat/Fresh Chicken",
+      "tags": [
+        "Chicken & Meat",
+        "Fresh Chicken"
+      ],
+      "price": 750,
+      "compare_at_price": null,
+      "unit": "1.2 kg",
+      "stock_quantity": 50,
+      "primary_image": "/home/chicken/whole-chicken.jpg",
+      "images": [
+        "/home/chicken/whole-chicken.jpg"
+      ],
+      "description": ""
     }
   ],
-  "total_categories": 75,
-  "total_products": 750
+  "total_categories": 86,
+  "total_products": 777
 }
