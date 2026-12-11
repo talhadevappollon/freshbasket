@@ -313,7 +313,7 @@ export function CategoryShowcase({
         >
           {/* blurred copy fills the space around the artwork, which keeps its own proportions */}
           <img src={bannerSrc} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-80" />
-          <img src={bannerSrc} alt={bannerText} loading="lazy" className="absolute inset-0 w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-500" />
+          <img src={bannerSrc} alt={bannerText} loading="lazy" className="absolute inset-0 w-full h-full object-contain object-top group-hover:scale-[1.02] transition-transform duration-500" />
         </Link>
         {items ? items.map(p => <ProductCard key={p.id} product={p} onQuickView={onQuickView} />) : <GridSkeleton n={8} />}
       </div>
